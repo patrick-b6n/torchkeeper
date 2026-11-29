@@ -1,0 +1,38 @@
+# Torchkeeper – a Tiny Epic Dungeons companion
+
+Torchkeeper is a client-only companion web app for the board game **Tiny Epic Dungeons**. It runs on one shared device at the table, with tablet landscape as the main layout and phone portrait fully supported.
+
+> **Disclaimer:** Torchkeeper is fan-made and **not affiliated with Gamelyn Games**. Tiny Epic Dungeons is a trademark of Gamelyn Games. This project uses no official artwork, scans or icons.
+
+## Stack
+
+Vite, React, TypeScript 7 (strict), pnpm, Tailwind CSS v4, shadcn/ui (Radix), Zustand with `persist` and `zundo`, Vitest with Testing Library, Playwright, and the oxc tools (oxlint with type-aware rules, oxfmt). There is no router and no backend: `App` switches between screens by state.
+
+## Development
+
+You need Node.js 24 or newer and pnpm.
+
+| Command             | What it does                                                                      |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `pnpm install`      | Install dependencies                                                              |
+| `pnpm dev`          | Start the dev server at http://localhost:5173                                     |
+| `pnpm build`        | Type-check and build into `dist/`                                                 |
+| `pnpm preview`      | Serve the production build                                                        |
+| `pnpm typecheck`    | Type-check only                                                                   |
+| `pnpm lint`         | Lint with oxlint (type-aware, warnings fail)                                      |
+| `pnpm lint:fix`     | Lint and apply fixes                                                              |
+| `pnpm format`       | Format with oxfmt                                                                 |
+| `pnpm format:check` | Check formatting                                                                  |
+| `pnpm test`         | Run the unit tests once (Vitest)                                                  |
+| `pnpm test:watch`   | Run the unit tests in watch mode                                                  |
+| `pnpm test:e2e`     | Run the Playwright tests (run `pnpm exec playwright install chromium` once first) |
+
+### Base path
+
+The app is served from `/` by default. GitHub Pages serves it from `/torchkeeper/`, so set `VITE_BASE` when you build:
+
+```sh
+VITE_BASE=/torchkeeper/ pnpm build
+```
+
+In PowerShell: `$env:VITE_BASE='/torchkeeper/'; pnpm build`. You can also put `VITE_BASE` in a `.env.local` file (see `.env.example`).
