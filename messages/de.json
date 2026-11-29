@@ -1,0 +1,15 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "app_title": "Torchkeeper",
+  "nav_label": "Bildschirme",
+  "screen_setup": "Vorbereitung",
+  "screen_game": "Spiel",
+  "screen_end": "Spielende",
+  "screen_settings": "Einstellungen",
+  "screen_history": "Verlauf",
+  "screen_torch_editor": "Fackel-Editor",
+  "placeholder_coming_soon": "Kommt bald.",
+  "settings_language": "Sprache",
+  "language_en": "English",
+  "language_de": "Deutsch"
+}

@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url'
 
+import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
@@ -12,7 +13,12 @@ export default defineConfig(({ mode }) => {
   return {
     // GitHub Pages serves the app from /torchkeeper/; set VITE_BASE=/torchkeeper/ there.
     base: env.VITE_BASE || '/',
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      // Options live in project.inlang/paraglide.config.ts (shared with `pnpm i18n`).
+      paraglideVitePlugin({ project: './project.inlang', outdir: './src/paraglide' }),
+    ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

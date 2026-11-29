@@ -9,5 +9,12 @@
     "stylesheet": "./src/index.css",
     "functions": ["cn", "cva"]
   },
-  "ignorePatterns": ["pnpm-lock.yaml", "dist", "playwright-report", "test-results"]
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "dist",
+    "playwright-report",
+    "test-results",
+    "src/paraglide",
+    "project.inlang/cache"
+  ]
 }

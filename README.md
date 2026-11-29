@@ -23,9 +23,16 @@ You need Node.js 24 or newer and pnpm.
 | `pnpm lint:fix`     | Lint and apply fixes                                                              |
 | `pnpm format`       | Format with oxfmt                                                                 |
 | `pnpm format:check` | Check formatting                                                                  |
+| `pnpm i18n`         | Check the message files and compile them into `src/paraglide/`                    |
 | `pnpm test`         | Run the unit tests once (Vitest)                                                  |
 | `pnpm test:watch`   | Run the unit tests in watch mode                                                  |
 | `pnpm test:e2e`     | Run the Playwright tests (run `pnpm exec playwright install chromium` once first) |
+
+### Translations
+
+The UI is in English and German, with [Paraglide JS](https://paraglidejs.com). Every UI string lives in `messages/en.json` and `messages/de.json` and is used as a typed function, e.g. `m.screen_setup()` from `@/paraglide/messages`. The compiled `src/paraglide/` folder is generated and not committed: `pnpm dev`, `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm test` create it. Unknown keys fail the type check. A key that is missing from one language fails `pnpm i18n`, and therefore the build.
+
+The language comes from a saved choice first, then the browser (German browsers get German), then English. Use `changeLocale()` from `@/i18n/locale` to switch: it updates the UI without a reload, saves the choice under `torchkeeper.locale` and keeps `<html lang>` in sync. Game data names use `{ en, de }` objects. Show them with `localized()` from `@/i18n/localized`.
 
 ### Base path
 
