@@ -43,6 +43,16 @@ There is one dark, torchlit theme (no light mode). Its colour tokens are CSS var
 - **Art slots:** `<ArtSlot name="…" />` shows `public/art/<name>.webp` when that file exists and the CSS/SVG fallback otherwise. Slot names are `background`, `panel-frame`, `hero-<id>`, `minion-<id>`, `boss-<id>` and `goblin-1` … `goblin-4`. The list of existing files is built at build time (and is live in dev), so missing art never causes a 404.
 - In dev (`pnpm dev`) the nav has a **Styleguide** button that shows every component and icon. It is left out of production builds.
 
+### Game data
+
+`src/data/` holds the typed base-game data: heroes, loot, spells, minions, goblins, bosses,
+both torch track layouts and rule constants (import from `@/data`). Every entry has a stable
+`id`; names are `{ en, de, deVerified }` and effects are short summaries in our own words.
+German names are guesses (`guess(...)`) unless confirmed from the German cards
+(`verified(...)`). After changing names, run `pnpm data:checklist` to regenerate
+`docs/german-names-checklist.md`; `pnpm test` fails while it is out of date. The dev-only
+Styleguide shows the data under "Game data".
+
 ### Base path
 
 The app is served from `/` by default. GitHub Pages serves it from `/torchkeeper/`, so set `VITE_BASE` when you build:

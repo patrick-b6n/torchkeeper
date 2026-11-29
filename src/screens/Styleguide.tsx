@@ -21,6 +21,8 @@ import { Panel } from '@/components/theme/Panel'
 import { Button } from '@/components/ui/button'
 import { m } from '@/paraglide/messages'
 
+import { GameDataPreview } from './GameDataPreview'
+
 /** Dev-only: every theme component and icon (#4). Not included in production builds. */
 export default function Styleguide() {
   const [health, setHealth] = useState(6)
@@ -222,6 +224,10 @@ export default function Styleguide() {
         </AlertCard>
       </Section>
 
+      <Section title={m.styleguide_data()}>
+        <GameDataPreview />
+      </Section>
+
       <Section title={m.styleguide_art_slots()}>
         <p className="text-muted-foreground">{m.styleguide_art_hint()}</p>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-4">
@@ -292,8 +298,8 @@ const BUTTON_VARIANTS = [
 const ART_SLOTS = [
   'background',
   'panel-frame',
-  'hero-paladin',
-  'hero-ranger',
+  'hero-sir-lanon',
+  'hero-wyn',
   'minion-skeleton',
   'boss-dragon',
   'goblin-1',

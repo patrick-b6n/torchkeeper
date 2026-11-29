@@ -15,6 +15,7 @@
     "playwright-report",
     "test-results",
     "src/paraglide",
-    "project.inlang/cache"
+    "project.inlang/cache",
+    "docs/german-names-checklist.md"
   ]
 }

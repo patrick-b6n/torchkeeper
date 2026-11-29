@@ -15,6 +15,7 @@
     "i18n": "node scripts/check-messages.ts && paraglide-js compile --silent",
     "test": "vitest run",
     "test:watch": "vitest",
+    "data:checklist": "vitest run src/data/checklist.test.ts --update",
     "test:e2e": "playwright test"
   },
   "dependencies": {
