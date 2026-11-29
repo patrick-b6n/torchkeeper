@@ -23,6 +23,11 @@ type CounterProps = {
   tone?: CounterTone
   /** Draw a row of numbered stone tiles (like a card's track) up to `max`. */
   showTrack?: boolean
+  /**
+   * Announce the value itself through a polite live region (default). Turn it off when the
+   * caller announces changes with more context, e.g. the hero panels (#8).
+   */
+  live?: boolean
   className?: string
 }
 
@@ -39,6 +44,7 @@ export function Counter({
   max,
   tone = 'neutral',
   showTrack = false,
+  live = true,
   className,
 }: CounterProps) {
   const atMin = value <= min
@@ -51,7 +57,7 @@ export function Counter({
         {icon && <span className="[&_svg]:size-7">{icon}</span>}
         {label}
       </legend>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <Button
           variant="secondary"
           size="icon"
@@ -63,8 +69,11 @@ export function Counter({
           −1
         </Button>
         <output
-          aria-live="polite"
-          className={cn('min-w-20 text-center font-banner font-bold tabular-nums', t.value)}
+          aria-live={live ? 'polite' : 'off'}
+          className={cn(
+            'min-w-16 flex-1 text-center font-banner font-bold whitespace-nowrap tabular-nums',
+            t.value,
+          )}
         >
           <span className="text-5xl leading-none">{value}</span>
           {max !== undefined && (
@@ -87,12 +96,12 @@ export function Counter({
         </Button>
       </div>
       {showTrack && max !== undefined && (
-        <ol aria-hidden="true" className="flex flex-wrap gap-1">
+        <ol aria-hidden="true" className="flex flex-wrap gap-0.5">
           {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
             <li
               key={n}
               className={cn(
-                'grid size-8 place-items-center rounded-[6px_4px_7px_3px] font-banner text-base font-bold shadow-[inset_0_-2px_0_rgb(0_0_0/0.3)]',
+                'grid h-7 max-w-9 min-w-5 flex-1 place-items-center rounded-[6px_4px_7px_3px] font-banner text-base font-bold shadow-[inset_0_-2px_0_rgb(0_0_0/0.3)]',
                 n <= value ? t.filled : 'bg-stone-500/40 text-ink-muted',
               )}
             >

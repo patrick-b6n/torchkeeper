@@ -2,6 +2,7 @@ import { heroById, MINION_KILL_TORCH, minionById, TORCH_LAYOUTS } from '@/data'
 
 import {
   addMinion,
+  canRest,
   changeHeroFocus,
   changeHeroHealth,
   changeMinionHealth,
@@ -154,6 +155,19 @@ describe('hero Health and Focus', () => {
     // Resting is healing, not damage.
     expect(hero.stats).toEqual(tired.heroes[0]!.stats)
     expect(restHero(game, 0)).toBe(game)
+  })
+
+  it('Rest is only offered when Health or Focus is below its maximum', () => {
+    expect(canRest(game.heroes[0]!)).toBe(false)
+    expect(canRest(changeHeroHealth(game, 0, -1).heroes[0]!)).toBe(true)
+    expect(canRest(changeHeroFocus(game, 0, -1).heroes[0]!)).toBe(true)
+  })
+
+  it('Rest wakes an unconscious hero', () => {
+    const out = repeat(game, 20, (g) => changeHeroHealth(g, 0, -1))
+    const rested = restHero(out, 0).heroes[0]!
+    expect(rested.health).toBe(3)
+    expect(isUnconscious(rested)).toBe(false)
   })
 })
 

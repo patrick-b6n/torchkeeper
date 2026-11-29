@@ -6,8 +6,8 @@ import { HeroCard } from '@/components/setup/HeroCard'
 import { choiceInfo } from '@/components/setup/heroInfo'
 import { HeroPicker } from '@/components/setup/HeroPicker'
 import { TextField } from '@/components/setup/TextField'
-import type { BannerTone } from '@/components/theme/Banner'
 import { Panel } from '@/components/theme/Panel'
+import { SEAT_TONES } from '@/components/theme/seats'
 import { Button } from '@/components/ui/button'
 import { heroById, HERO_COUNTS, SOLO_HERO_COUNT, type HeroCount } from '@/data'
 import type { Game, HeroState } from '@/game'
@@ -26,9 +26,6 @@ import {
 import { initialView, useUiStore } from '@/store/ui'
 
 import { SCREEN_LABELS } from './screens'
-
-/** Each seat gets its own banner colour, like the coloured hero bands on the table. */
-const SEAT_TONES: readonly BannerTone[] = ['purple', 'green', 'ochre', 'blue']
 
 /** The start screen: Continue / New game when a game is saved, otherwise the setup form. */
 export function SetupScreen() {

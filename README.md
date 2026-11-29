@@ -63,7 +63,7 @@ next to it (`torchkeeper.game.history`). Change the game only through
 of an action into the same rule function. `applyQuietly` changes without an undo step (for
 acknowledgements such as dismissing an alert). Bump `GAME_SCHEMA_VERSION` and extend
 `migrateGame` when the saved shape changes. In `pnpm dev`, the Game screen shows a store
-sandbox until the real panels exist.
+sandbox with torch and minion controls until their real panels exist.
 
 ### New game setup
 
@@ -73,6 +73,17 @@ a base hero (no duplicates) or a custom hero plus an optional player name. The d
 `src/store/setup.ts` and is saved to `torchkeeper.setup`, so a reload mid-setup keeps it; it
 is not part of the game or its undo history. **Start game** calls `startGame` and clears the
 draft.
+
+### Hero panels
+
+`src/components/hero/` draws one panel per hero on the Game screen (`HeroArea`): art, name,
+class, player, Health and Focus counters (±1 only, with a numbered track), **Rest** (+3 Health,
++5 Focus, one undo step, disabled when both are full), the read-only stats and the ability as a
+collapsed reminder. At 0 Health the panel shows **Unconscious** (red outline, skull and label)
+without changing its height. The counters' own live regions are off; `HeroArea` announces each
+change with the hero's name in one polite live region, Undo included. Layout: one column on a
+phone, two from 640 px, all heroes side by side from 1024 px; inside a wide panel the counters
+sit side by side (container query).
 
 ### Base path
 

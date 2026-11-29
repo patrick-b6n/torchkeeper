@@ -1,19 +1,9 @@
-import { HeartIcon, FocusIcon, TorchIcon } from '@/components/icons/icons'
+import { HeartIcon, TorchIcon } from '@/components/icons/icons'
 import { Counter } from '@/components/theme/Counter'
 import { Panel } from '@/components/theme/Panel'
 import { Button } from '@/components/ui/button'
-import { heroById, lairHeartSlots, MINIONS, minionById } from '@/data'
-import {
-  activeTorchLayout,
-  addMinion,
-  changeHeroFocus,
-  changeHeroHealth,
-  changeMinionHealth,
-  isUnconscious,
-  nudgeTorch,
-  restHero,
-  stepsToSkull,
-} from '@/game'
+import { lairHeartSlots, MINIONS, minionById } from '@/data'
+import { activeTorchLayout, addMinion, changeMinionHealth, nudgeTorch, stepsToSkull } from '@/game'
 import { localized } from '@/i18n/localized'
 import { m } from '@/paraglide/messages'
 import { useGameStore, useUndoHistory } from '@/store/game'
@@ -21,8 +11,9 @@ import { useGameStore, useUndoHistory } from '@/store/game'
 const step = (next: number, current: number): 1 | -1 => (next > current ? 1 : -1)
 
 /**
- * Dev-only: raw controls for the game store, so undo, compound actions and reloads can be
- * tried in the browser. Replaced by the real panels in #8–#13. Not in production builds.
+ * Dev-only: raw torch and minion controls for the game store, so undo, compound actions and
+ * reloads can be tried in the browser. The heroes moved to real panels in #8; the rest is
+ * replaced by #10–#13. Not in production builds.
  */
 export default function StoreSandbox() {
   const game = useGameStore((s) => s.game)
@@ -51,44 +42,6 @@ export default function StoreSandbox() {
           steps,
         })}
       </p>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {game.heroes.map((hero) => {
-          const name = hero.heroId
-            ? localized(heroById(hero.heroId)!.name)
-            : (hero.custom?.name ?? '')
-          return (
-            <Panel key={hero.seat} className="gap-3 p-4" aria-label={name}>
-              <h3 className="font-banner text-2xl font-bold text-ink uppercase">
-                {name}
-                {hero.playerName && <span className="text-ink-muted"> · {hero.playerName}</span>}
-                {isUnconscious(hero) && (
-                  <span className="text-health-dark"> · {m.dev_sandbox_unconscious()}</span>
-                )}
-              </h3>
-              <Counter
-                label={m.icon_health()}
-                icon={<HeartIcon />}
-                tone="health"
-                value={hero.health}
-                max={hero.maxHealth}
-                onChange={(v) => apply((g) => changeHeroHealth(g, hero.seat, step(v, hero.health)))}
-              />
-              <Counter
-                label={m.icon_focus()}
-                icon={<FocusIcon />}
-                tone="focus"
-                value={hero.focus}
-                max={hero.maxFocus}
-                onChange={(v) => apply((g) => changeHeroFocus(g, hero.seat, step(v, hero.focus)))}
-              />
-              <Button variant="wood" onClick={() => apply((g) => restHero(g, hero.seat))}>
-                {m.dev_sandbox_rest()}
-              </Button>
-            </Panel>
-          )
-        })}
-      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <TorchIcon className="size-8" aria-hidden />

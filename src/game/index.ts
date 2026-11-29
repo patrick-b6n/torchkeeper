@@ -6,6 +6,7 @@
 export * from './types'
 export { createGame } from './create'
 export {
+  canRest,
   changeHeroFocus,
   changeHeroHealth,
   coveredMatEntries,

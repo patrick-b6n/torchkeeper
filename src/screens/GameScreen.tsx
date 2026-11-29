@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 
 import { GameControls } from '@/components/game/GameControls'
+import { HeroArea } from '@/components/hero/HeroArea'
 import { Panel } from '@/components/theme/Panel'
 import { Button } from '@/components/ui/button'
 import { m } from '@/paraglide/messages'
@@ -9,10 +10,10 @@ import { useUiStore } from '@/store/ui'
 
 import { SCREEN_LABELS } from './screens'
 
-// Dev-only buttons that drive the store until the real game UI lands (#7–#13).
+// Dev-only buttons that drive the torch and minions until their panels land (#10–#13).
 const StoreSandbox = import.meta.env.DEV ? lazy(() => import('./dev/StoreSandbox')) : null
 
-/** The running game. The panels come with #8–#13; Undo and New game are always here. */
+/** The running game: the hero panels (#8); torch and enemies come with #10–#13. Undo and New game are always here. */
 export function GameScreen() {
   const game = useGame()
   const setView = useUiStore((s) => s.setView)
@@ -40,6 +41,7 @@ export function GameScreen() {
         <h2 id="screen-title" className="sr-only">
           {SCREEN_LABELS.game()}
         </h2>
+        <HeroArea game={game} />
         {StoreSandbox && (
           <Suspense fallback={null}>
             <StoreSandbox />

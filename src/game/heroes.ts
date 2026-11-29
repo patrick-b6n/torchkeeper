@@ -53,6 +53,11 @@ export function restHero(game: Game, seat: number): Game {
   )
 }
 
+/** Rest would change something: Health or Focus is below its maximum. */
+export function canRest(hero: HeroState): boolean {
+  return hero.health < hero.maxHealth || hero.focus < hero.maxFocus
+}
+
 /** A hero at 0 Health is Unconscious until healed. */
 export function isUnconscious(hero: HeroState): boolean {
   return hero.health === 0
