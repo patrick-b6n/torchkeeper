@@ -53,6 +53,18 @@ German names are guesses (`guess(...)`) unless confirmed from the German cards
 `docs/german-names-checklist.md`; `pnpm test` fails while it is out of date. The dev-only
 Styleguide shows the data under "Game data".
 
+### Game state and undo
+
+The rules are pure functions in `src/game/` (`(game, …) => game`, imported from `@/game`).
+The Zustand store in `src/store/game.ts` holds the `Game` and saves it to localStorage
+(`torchkeeper.game`) after every change; its undo history (last 50 actions, zundo) is saved
+next to it (`torchkeeper.game.history`). Change the game only through
+`useGameStore.getState().apply(fn)`: **one call is one undo step**, so put every side effect
+of an action into the same rule function. `applyQuietly` changes without an undo step (for
+acknowledgements such as dismissing an alert). Bump `GAME_SCHEMA_VERSION` and extend
+`migrateGame` when the saved shape changes. In `pnpm dev`, Setup has a "Start sample game"
+button and the Game screen shows a store sandbox until the real screens exist.
+
 ### Base path
 
 The app is served from `/` by default. GitHub Pages serves it from `/torchkeeper/`, so set `VITE_BASE` when you build:

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense } from 'react'
 
 import { TorchIcon } from '@/components/icons/icons'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
@@ -6,20 +6,27 @@ import { ArtSlot } from '@/components/theme/ArtSlot'
 import { Button } from '@/components/ui/button'
 import { useLocale } from '@/i18n/locale'
 import { m } from '@/paraglide/messages'
+import { GameScreen } from '@/screens/GameScreen'
 import { PlaceholderScreen } from '@/screens/PlaceholderScreen'
-import { SCREEN_LABELS, SCREENS, type Screen } from '@/screens/screens'
+import { SCREEN_LABELS, SCREENS } from '@/screens/screens'
+import { useUiStore } from '@/store/ui'
 
 // Dev-only styleguide (#4). `import.meta.env.DEV` is false in production builds, so the
 // screen and its chunk are dropped there.
 const Styleguide = import.meta.env.DEV ? lazy(() => import('@/screens/Styleguide')) : null
-
-type View = Screen | 'styleguide'
+// Dev-only shortcut into a game until the setup screen exists (#7).
+const StartSampleGameButton = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/screens/dev/StoreSandbox').then((mod) => ({ default: mod.StartSampleGameButton })),
+    )
+  : null
 
 export default function App() {
   // Subscribing here re-renders the whole tree when the language changes.
   useLocale()
-  // Screen switching by state; no router. Moves into the store in #6.
-  const [view, setView] = useState<View>('setup')
+  // Screen switching by state; no router. On load it follows the saved game.
+  const view = useUiStore((s) => s.view)
+  const setView = useUiStore((s) => s.setView)
 
   return (
     <div className="relative isolate flex min-h-dvh flex-col">
@@ -56,9 +63,16 @@ export default function App() {
           <Suspense fallback={null}>
             <Styleguide />
           </Suspense>
+        ) : view === 'game' ? (
+          <GameScreen />
         ) : (
           <PlaceholderScreen screen={view === 'styleguide' ? 'setup' : view}>
             {view === 'settings' && <LanguageSwitcher />}
+            {view === 'setup' && StartSampleGameButton && (
+              <Suspense fallback={null}>
+                <StartSampleGameButton />
+              </Suspense>
+            )}
           </PlaceholderScreen>
         )}
       </main>

@@ -15,6 +15,7 @@ import { ICON_NAMES, ICONS } from '@/components/icons/registry'
 import { AlertCard } from '@/components/theme/AlertCard'
 import { ArtSlot } from '@/components/theme/ArtSlot'
 import { Banner, type BannerTone } from '@/components/theme/Banner'
+import { ConfirmDialog } from '@/components/theme/ConfirmDialog'
 import { Counter } from '@/components/theme/Counter'
 import { IconBadge } from '@/components/theme/IconBadge'
 import { Panel } from '@/components/theme/Panel'
@@ -29,6 +30,7 @@ export default function Styleguide() {
   const [focus, setFocus] = useState(2)
   const [rounds, setRounds] = useState(0)
   const [alertOpen, setAlertOpen] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   return (
     <section aria-labelledby="screen-title" className="flex flex-col gap-10 p-4 pb-16">
@@ -222,6 +224,19 @@ export default function Styleguide() {
         >
           {m.styleguide_alert_body()}
         </AlertCard>
+        <Button variant="outline" className="self-start" onClick={() => setConfirmOpen(true)}>
+          {m.styleguide_open_confirm()}
+        </Button>
+        <ConfirmDialog
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          title={m.game_new_confirm_title()}
+          confirmLabel={m.game_new_confirm_action()}
+          tone="destructive"
+          onConfirm={() => setConfirmOpen(false)}
+        >
+          {m.game_new_confirm_body()}
+        </ConfirmDialog>
       </Section>
 
       <Section title={m.styleguide_data()}>
