@@ -9,17 +9,12 @@ import { m } from '@/paraglide/messages'
 import { GameScreen } from '@/screens/GameScreen'
 import { PlaceholderScreen } from '@/screens/PlaceholderScreen'
 import { SCREEN_LABELS, SCREENS } from '@/screens/screens'
+import { SetupScreen } from '@/screens/SetupScreen'
 import { useUiStore } from '@/store/ui'
 
 // Dev-only styleguide (#4). `import.meta.env.DEV` is false in production builds, so the
 // screen and its chunk are dropped there.
 const Styleguide = import.meta.env.DEV ? lazy(() => import('@/screens/Styleguide')) : null
-// Dev-only shortcut into a game until the setup screen exists (#7).
-const StartSampleGameButton = import.meta.env.DEV
-  ? lazy(() =>
-      import('@/screens/dev/StoreSandbox').then((mod) => ({ default: mod.StartSampleGameButton })),
-    )
-  : null
 
 export default function App() {
   // Subscribing here re-renders the whole tree when the language changes.
@@ -65,14 +60,11 @@ export default function App() {
           </Suspense>
         ) : view === 'game' ? (
           <GameScreen />
+        ) : view === 'setup' || view === 'styleguide' ? (
+          <SetupScreen />
         ) : (
-          <PlaceholderScreen screen={view === 'styleguide' ? 'setup' : view}>
+          <PlaceholderScreen screen={view}>
             {view === 'settings' && <LanguageSwitcher />}
-            {view === 'setup' && StartSampleGameButton && (
-              <Suspense fallback={null}>
-                <StartSampleGameButton />
-              </Suspense>
-            )}
           </PlaceholderScreen>
         )}
       </main>

@@ -34,14 +34,20 @@ export function UndoButton({ className }: { className?: string }) {
 }
 
 /** "New game": asks first, then drops the game and its undo history and goes to setup. */
-export function NewGameButton({ className }: { className?: string }) {
+export function NewGameButton({
+  className,
+  variant = 'outline',
+}: {
+  className?: string
+  variant?: 'outline' | 'wood'
+}) {
   const [open, setOpen] = useState(false)
   const clearGame = useGameStore((s) => s.clearGame)
   const setView = useUiStore((s) => s.setView)
 
   return (
     <>
-      <Button variant="outline" className={className} onClick={() => setOpen(true)}>
+      <Button variant={variant} className={className} onClick={() => setOpen(true)}>
         {m.game_new()}
       </Button>
       <ConfirmDialog

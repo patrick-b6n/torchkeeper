@@ -16,7 +16,7 @@ const VARIANT_CLASS: Record<PanelVariant, string> = {
 /** Uneven corners give panels a hand-cut, chunky look. */
 const ROUGH_CORNERS = 'rounded-[16px_11px_18px_10px/12px_17px_10px_16px]'
 
-type PanelProps = ComponentProps<'section'> & {
+type PanelProps = Omit<ComponentProps<'section'>, 'title'> & {
   variant?: PanelVariant
   /** Optional heading, shown as a banner across the top edge. */
   title?: ReactNode

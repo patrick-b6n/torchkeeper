@@ -62,8 +62,17 @@ next to it (`torchkeeper.game.history`). Change the game only through
 `useGameStore.getState().apply(fn)`: **one call is one undo step**, so put every side effect
 of an action into the same rule function. `applyQuietly` changes without an undo step (for
 acknowledgements such as dismissing an alert). Bump `GAME_SCHEMA_VERSION` and extend
-`migrateGame` when the saved shape changes. In `pnpm dev`, Setup has a "Start sample game"
-button and the Game screen shows a store sandbox until the real screens exist.
+`migrateGame` when the saved shape changes. In `pnpm dev`, the Game screen shows a store
+sandbox until the real panels exist.
+
+### New game setup
+
+`src/screens/SetupScreen.tsx` is the start screen. With a saved game it offers **Continue**
+and **New game**; otherwise it shows the setup form: hero count (2–4, solo = 2), and per seat
+a base hero (no duplicates) or a custom hero plus an optional player name. The draft lives in
+`src/store/setup.ts` and is saved to `torchkeeper.setup`, so a reload mid-setup keeps it; it
+is not part of the game or its undo history. **Start game** calls `startGame` and clears the
+draft.
 
 ### Base path
 

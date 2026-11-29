@@ -38,15 +38,4 @@ describe('App shell', () => {
     expect(screen.getByText('Enemy Action')).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Health' })).toBeInTheDocument()
   })
-
-  it('starts the dev sample game from setup and shows the store sandbox', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-
-    await user.click(await screen.findByRole('button', { name: 'Start sample game (dev)' }))
-
-    expect(await screen.findByText('Store sandbox')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Game' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled()
-  })
 })

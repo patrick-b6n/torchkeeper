@@ -17,27 +17,8 @@ import {
 import { localized } from '@/i18n/localized'
 import { m } from '@/paraglide/messages'
 import { useGameStore, useUndoHistory } from '@/store/game'
-import { useUiStore } from '@/store/ui'
 
 const step = (next: number, current: number): 1 | -1 => (next > current ? 1 : -1)
-
-/** Dev-only: starts a 2-hero game, for checking the store before the setup screen exists (#7). */
-export function StartSampleGameButton() {
-  const startGame = useGameStore((s) => s.startGame)
-  const setView = useUiStore((s) => s.setView)
-  return (
-    <Button
-      variant="wood"
-      className="self-start"
-      onClick={() => {
-        startGame({ seats: [{ heroId: 'sir-lanon', playerName: 'Ann' }, { heroId: 'wyn' }] })
-        setView('game')
-      }}
-    >
-      {m.dev_sandbox_start()}
-    </Button>
-  )
-}
 
 /**
  * Dev-only: raw controls for the game store, so undo, compound actions and reloads can be
