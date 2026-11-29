@@ -1,39 +1,66 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
+import { TorchIcon } from '@/components/icons/icons'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ArtSlot } from '@/components/theme/ArtSlot'
 import { Button } from '@/components/ui/button'
 import { useLocale } from '@/i18n/locale'
 import { m } from '@/paraglide/messages'
 import { PlaceholderScreen } from '@/screens/PlaceholderScreen'
 import { SCREEN_LABELS, SCREENS, type Screen } from '@/screens/screens'
 
+// Dev-only styleguide (#4). `import.meta.env.DEV` is false in production builds, so the
+// screen and its chunk are dropped there.
+const Styleguide = import.meta.env.DEV ? lazy(() => import('@/screens/Styleguide')) : null
+
+type View = Screen | 'styleguide'
+
 export default function App() {
   // Subscribing here re-renders the whole tree when the language changes.
   useLocale()
   // Screen switching by state; no router. Moves into the store in #6.
-  const [screen, setScreen] = useState<Screen>('setup')
+  const [view, setView] = useState<View>('setup')
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex flex-wrap items-center gap-2 border-b p-4">
-        <h1 className="mr-auto text-2xl font-bold">{m.app_title()}</h1>
+    <div className="relative isolate flex min-h-dvh flex-col">
+      <ArtSlot name="background" className="fixed inset-0 -z-10" />
+      <header className="flex flex-wrap items-center gap-3 border-b-4 border-wood-900 bg-stone-950/70 p-3 shadow-[0_4px_16px_rgb(0_0_0/0.5)] backdrop-blur-sm">
+        <h1 className="mr-auto flex items-center gap-2 text-2xl font-black text-torch-300 sm:text-3xl">
+          <TorchIcon className="size-9 animate-flicker" />
+          {m.app_title()}
+        </h1>
         <nav aria-label={m.nav_label()} className="flex flex-wrap gap-2">
           {SCREENS.map((s) => (
             <Button
               key={s}
-              variant={s === screen ? 'default' : 'outline'}
-              aria-current={s === screen ? 'page' : undefined}
-              onClick={() => setScreen(s)}
+              variant={s === view ? 'default' : 'outline'}
+              aria-current={s === view ? 'page' : undefined}
+              onClick={() => setView(s)}
             >
               {SCREEN_LABELS[s]()}
             </Button>
           ))}
+          {Styleguide && (
+            <Button
+              variant={view === 'styleguide' ? 'default' : 'ghost'}
+              aria-current={view === 'styleguide' ? 'page' : undefined}
+              onClick={() => setView('styleguide')}
+            >
+              {m.screen_styleguide()}
+            </Button>
+          )}
         </nav>
       </header>
       <main className="flex flex-1 flex-col">
-        <PlaceholderScreen screen={screen}>
-          {screen === 'settings' && <LanguageSwitcher />}
-        </PlaceholderScreen>
+        {view === 'styleguide' && Styleguide ? (
+          <Suspense fallback={null}>
+            <Styleguide />
+          </Suspense>
+        ) : (
+          <PlaceholderScreen screen={view === 'styleguide' ? 'setup' : view}>
+            {view === 'settings' && <LanguageSwitcher />}
+          </PlaceholderScreen>
+        )}
       </main>
     </div>
   )

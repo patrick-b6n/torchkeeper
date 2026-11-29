@@ -20,7 +20,7 @@ export function LanguageSwitcher() {
           <Button
             key={locale}
             lang={locale}
-            variant={locale === current ? 'default' : 'outline'}
+            variant={locale === current ? 'default' : 'wood'}
             aria-pressed={locale === current}
             onClick={() => changeLocale(locale)}
           >

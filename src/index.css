@@ -2,55 +2,92 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
+@import '@fontsource/cinzel-decorative/700.css';
+@import '@fontsource/cinzel-decorative/900.css';
+@import '@fontsource/barlow-condensed/700.css';
 
 @custom-variant dark (&:is(.dark *));
 
-/* shadcn/ui neutral tokens. The torchlit theme replaces these in #4. */
+/*
+ * Torchkeeper theme: one dark, torchlit dungeon theme. There is no light mode.
+ * Colours are plain hex so src/theme/contrast.test.ts can check the WCAG AA pairs.
+ */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-}
+  color-scheme: dark;
+  --radius: 0.75rem;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  /* Raw palette */
+  --stone-950: #120e0b;
+  --stone-900: #1c1612;
+  --stone-800: #2a221c;
+  --stone-700: #3d332a;
+  --stone-500: #75695c;
+  --stone-300: #b8ab98;
+  --parchment-50: #f8eed6;
+  --parchment-100: #f0e0bd;
+  --parchment-300: #d9bf8c;
+  --parchment-500: #a98a55;
+  --ink: #2a1c10;
+  --ink-muted: #5c4630;
+  --torch-300: #ffd27a;
+  --torch-500: #f2952e;
+  --torch-700: #b4541a;
+  --ember: #1d1006;
+  --wood-500: #7a5230;
+  --wood-700: #4e321d;
+  --wood-900: #2e1d11;
+  --iron-500: #5d636b;
+  --iron-700: #383c42;
+  --shadow-teal: #1f4b52;
+  --shadow-blue: #1e3352;
+
+  /* Game colours. Never the only signal: always paired with an icon, number or text. */
+  --health: #cc2f28;
+  --health-dark: #9e1f1a;
+  --focus: #4fae4a;
+  --focus-dark: #2c6e29;
+  --str: #d23a32;
+  --agi: #3f9a3c;
+  --int: #8250c4;
+  --banner-red: #a8261f;
+  --banner-ochre: #8a5f12;
+  --hero-purple: #6b3fa0;
+  --hero-green: #3a7535;
+  --hero-ochre: #8f6418;
+  --hero-blue: #345a99;
+  /* Goblins, as on the torch mat: 1 yellow-green, 2 blue, 3 purple, 4 gold. */
+  --goblin-1: #a7c43a;
+  --goblin-2: #3f80d2;
+  --goblin-3: #9361cf;
+  --goblin-4: #e0ab2c;
+
+  /* shadcn/ui semantic tokens */
+  --background: var(--stone-900);
+  --foreground: var(--parchment-100);
+  --card: var(--parchment-100);
+  --card-foreground: var(--ink);
+  --popover: var(--stone-800);
+  --popover-foreground: var(--parchment-100);
+  --primary: var(--torch-500);
+  --primary-foreground: var(--ember);
+  --secondary: var(--stone-700);
+  --secondary-foreground: var(--parchment-100);
+  --muted: var(--stone-800);
+  --muted-foreground: var(--stone-300);
+  --accent: var(--shadow-teal);
+  --accent-foreground: var(--parchment-50);
+  --destructive: var(--banner-red);
+  --destructive-foreground: #ffffff;
+  --border: var(--stone-700);
+  --input: var(--stone-700);
+  --ring: var(--torch-300);
 }
 
 @theme inline {
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Cinzel Decorative', Georgia, serif;
+  --font-banner: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -66,20 +103,179 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-stone-950: var(--stone-950);
+  --color-stone-900: var(--stone-900);
+  --color-stone-800: var(--stone-800);
+  --color-stone-700: var(--stone-700);
+  --color-stone-500: var(--stone-500);
+  --color-stone-300: var(--stone-300);
+  --color-parchment-50: var(--parchment-50);
+  --color-parchment-100: var(--parchment-100);
+  --color-parchment-300: var(--parchment-300);
+  --color-parchment-500: var(--parchment-500);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-torch-300: var(--torch-300);
+  --color-torch-500: var(--torch-500);
+  --color-torch-700: var(--torch-700);
+  --color-ember: var(--ember);
+  --color-wood-500: var(--wood-500);
+  --color-wood-700: var(--wood-700);
+  --color-wood-900: var(--wood-900);
+  --color-iron-500: var(--iron-500);
+  --color-iron-700: var(--iron-700);
+  --color-shadow-teal: var(--shadow-teal);
+  --color-shadow-blue: var(--shadow-blue);
+  --color-health: var(--health);
+  --color-health-dark: var(--health-dark);
+  --color-focus: var(--focus);
+  --color-focus-dark: var(--focus-dark);
+  --color-str: var(--str);
+  --color-agi: var(--agi);
+  --color-int: var(--int);
+  --color-banner-red: var(--banner-red);
+  --color-banner-ochre: var(--banner-ochre);
+  --color-hero-purple: var(--hero-purple);
+  --color-hero-green: var(--hero-green);
+  --color-hero-ochre: var(--hero-ochre);
+  --color-hero-blue: var(--hero-blue);
+  --color-goblin-1: var(--goblin-1);
+  --color-goblin-2: var(--goblin-2);
+  --color-goblin-3: var(--goblin-3);
+  --color-goblin-4: var(--goblin-4);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
+
+  /* Minimum tap target (#1): 56px. */
+  --spacing-tap: 3.5rem;
+
+  --animate-flicker: tk-flicker 4s ease-in-out infinite;
+}
+
+@keyframes tk-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.86;
+  }
+  55% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.82;
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  html {
+    background-color: var(--stone-950);
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
   }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+  /* Visible focus ring everywhere, on dark and on parchment. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgb(18 14 11 / 0.85);
+  }
+}
+
+/* Honour prefers-reduced-motion: no flicker, no slides, no fades. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Surfaces. Original CSS textures, no scans or official art. --- */
+
+/* Dark dungeon stone, lit by a torch from above, with cool teal shadows below. */
+@utility tk-dungeon {
+  background-color: var(--stone-900);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -5%, rgb(242 149 46 / 0.28), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 0% 100%, rgb(31 75 82 / 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 100% 100%, rgb(30 51 82 / 0.55), transparent 70%),
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='192' height='128'><g stroke='%23000' stroke-opacity='.4' stroke-width='3'><rect x='4' y='4' width='85' height='57' rx='9' fill='%23302720'/><rect x='94' y='5' width='94' height='55' rx='12' fill='%232b231d'/><rect x='-45' y='68' width='87' height='56' rx='10' fill='%23272019'/><rect x='47' y='67' width='97' height='57' rx='8' fill='%23312821'/><rect x='149' y='68' width='87' height='56' rx='10' fill='%23272019'/></g><path d='M10 11q30-4 72 0M100 12q40-3 82 0M53 74q40-4 84 0' fill='none' stroke='%23fff' stroke-opacity='.06' stroke-width='2'/></svg>");
+  background-size:
+    auto,
+    auto,
+    auto,
+    192px 128px;
+}
+
+/* Parchment panel: warm paper with darker, burnt edges. */
+@utility tk-parchment {
+  color: var(--ink);
+  background-color: var(--parchment-100);
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgb(169 138 85 / 0.35), transparent 55%);
+  box-shadow:
+    inset 0 0 0 2px rgb(169 138 85 / 0.55),
+    inset 0 0 28px rgb(122 82 48 / 0.45),
+    0 6px 18px rgb(0 0 0 / 0.5);
+}
+
+/* Chunky stone tile, like the torch track's blocks. */
+@utility tk-stone {
+  color: var(--parchment-50);
+  background-color: var(--stone-700);
+  background-image:
+    linear-gradient(160deg, rgb(255 255 255 / 0.12), transparent 45%),
+    linear-gradient(340deg, rgb(0 0 0 / 0.35), transparent 50%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.12),
+    inset 0 -4px 0 rgb(0 0 0 / 0.35),
+    0 4px 10px rgb(0 0 0 / 0.45);
+}
+
+/* Planked wood with iron bands, like the Lair door and the torch mat. */
+@utility tk-wood {
+  color: var(--parchment-50);
+  background-color: var(--wood-700);
+  background-image:
+    linear-gradient(180deg, var(--iron-700) 0 10px, transparent 10px),
+    linear-gradient(0deg, var(--iron-700) 0 10px, transparent 10px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 3px, transparent 3px 46px),
+    linear-gradient(90deg, var(--wood-700), var(--wood-500) 50%, var(--wood-700));
+  box-shadow:
+    inset 0 0 0 3px var(--wood-900),
+    0 6px 18px rgb(0 0 0 / 0.55);
+}
+
+/* Banner text: bold, white, condensed caps with a dark outline. */
+@utility tk-banner-text {
+  font-family: var(--font-banner);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow:
+    0 2px 0 rgb(0 0 0 / 0.55),
+    0 0 1px rgb(0 0 0 / 0.9);
 }

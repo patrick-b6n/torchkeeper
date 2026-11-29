@@ -34,6 +34,15 @@ The UI is in English and German, with [Paraglide JS](https://paraglidejs.com). E
 
 The language comes from a saved choice first, then the browser (German browsers get German), then English. Use `changeLocale()` from `@/i18n/locale` to switch: it updates the UI without a reload, saves the choice under `torchkeeper.locale` and keeps `<html lang>` in sync. Game data names use `{ en, de }` objects. Show them with `localized()` from `@/i18n/localized`.
 
+### Theme and art slots
+
+There is one dark, torchlit theme (no light mode). Its colour tokens are CSS variables in `src/index.css` and are available as Tailwind colours (`bg-parchment-100`, `text-torch-300`, `bg-goblin-2`, …). The display font is Cinzel Decorative, banners use Barlow Condensed and body text uses Geist. All fonts are bundled, so the app works offline. `src/theme/contrast.test.ts` checks the main text and background pairs against WCAG AA.
+
+- Icons: `src/components/icons/` is the app's own flat SVG set. `ICONS` in `registry.ts` gives each icon a localized name. An icon is decorative unless you pass `title`.
+- Components: `src/components/theme/` holds `Panel` (parchment, stone or wood, with an optional banner title and frame), `Banner`, `IconBadge`, `Counter` (±1 only), `AlertCard` (a modal that must be dismissed) and `ArtSlot`. `Button` has torchlit variants, and every size is at least 56px tall.
+- **Art slots:** `<ArtSlot name="…" />` shows `public/art/<name>.webp` when that file exists and the CSS/SVG fallback otherwise. Slot names are `background`, `panel-frame`, `hero-<id>`, `minion-<id>`, `boss-<id>` and `goblin-1` … `goblin-4`. The list of existing files is built at build time (and is live in dev), so missing art never causes a 404.
+- In dev (`pnpm dev`) the nav has a **Styleguide** button that shows every component and icon. It is left out of production builds.
+
 ### Base path
 
 The app is served from `/` by default. GitHub Pages serves it from `/torchkeeper/`, so set `VITE_BASE` when you build:

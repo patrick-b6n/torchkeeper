@@ -21,4 +21,15 @@ describe('App shell', () => {
       'page',
     )
   })
+
+  it('shows the dev-only styleguide with every icon', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Styleguide' }))
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Styleguide' })).toBeInTheDocument()
+    expect(screen.getByText('Enemy Action')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Health' })).toBeInTheDocument()
+  })
 })
