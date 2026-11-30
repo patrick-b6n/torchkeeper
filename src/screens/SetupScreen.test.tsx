@@ -25,7 +25,7 @@ function escape(text: string) {
 }
 
 async function pickHero(user: UserEvent, n: number, hero: string) {
-  await user.click(within(seat(n)).getByRole('button', { name: /hero$/i }))
+  await user.click(within(seat(n)).getByRole('button', { name: /^(Choose|Change) hero/ }))
   const dialog = await screen.findByRole('dialog', { name: `Hero for seat ${n}` })
   await user.click(within(dialog).getByRole('button', { name: new RegExp(`^${escape(hero)}`) }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -80,7 +80,7 @@ describe('setup screen', () => {
     expect(useSetupStore.getState().seats[0]?.choice).toBeNull()
   })
 
-  it('sets up a 4-hero game with a custom hero and starts it', async () => {
+  it('sets up a 4-hero game and starts it', async () => {
     const user = userEvent.setup()
     render(<App />)
 
@@ -91,23 +91,20 @@ describe('setup screen', () => {
     await pickHero(user, 2, "Grok U'll")
     await pickHero(user, 3, 'Gerrund the Blue')
 
-    // Seat 4: a custom hero.
+    // Seat 4: a hero another seat has can't be picked twice, and says who has it.
     await user.click(within(seat(4)).getByRole('button', { name: 'Choose hero' }))
-    let dialog = await screen.findByRole('dialog', { name: 'Hero for seat 4' })
-    // A hero another seat has can't be picked twice, and says who has it.
+    const dialog = await screen.findByRole('dialog', { name: 'Hero for seat 4' })
     const ethairna = within(dialog).getByRole('button', { name: /^Ethairna/ })
     expect(ethairna).toBeDisabled()
     expect(ethairna).toHaveTextContent('Seat 1')
-    await user.click(within(dialog).getByRole('button', { name: /^Custom hero/ }))
-    dialog = screen.getByRole('dialog', { name: 'Custom hero for seat 4' })
-    const use = within(dialog).getByRole('button', { name: 'Use this hero' })
-    expect(use).toBeDisabled()
-    await user.type(within(dialog).getByLabelText('Hero name'), 'Brenna')
-    await user.click(within(dialog).getByRole('button', { name: '+1 Max Health' }))
-    await user.click(within(dialog).getByRole('button', { name: '−1 Max Focus' }))
-    await user.click(within(dialog).getByRole('button', { name: '+1 Speed' }))
-    await user.click(use)
-    expect(within(seat(4)).getByText('Brenna')).toBeInTheDocument()
+    // Only the eight base heroes are offered.
+    expect(within(dialog).getAllByRole('button', { name: /^(?!Close)/ })).toHaveLength(8)
+    await user.click(within(dialog).getByRole('button', { name: /^Uliessa/ }))
+    expect(within(seat(4)).getByText('Uliessa')).toBeInTheDocument()
+    // The hero card is the button that changes the hero.
+    expect(
+      within(seat(4)).getByRole('button', { name: /^Change hero:\s*Uliessa/ }),
+    ).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Start game' }))
 
@@ -115,14 +112,7 @@ describe('setup screen', () => {
     if (!game) throw new Error('no game')
     expect(game.heroCount).toBe(4)
     expect(game.torch).toBe(startSpace(activeTorchLayout(1), 4))
-    expect(game.heroes.map((h) => h.heroId)).toEqual(['ethairna', 'grok', 'gerrund', null])
-    expect(game.heroes[3]).toMatchObject({
-      custom: { name: 'Brenna', maxHealth: 7, maxFocus: 5, speed: 1 },
-      health: 7,
-      maxHealth: 7,
-      focus: 5,
-      maxFocus: 5,
-    })
+    expect(game.heroes.map((h) => h.heroId)).toEqual(['ethairna', 'grok', 'gerrund', 'uliessa'])
     expect(game.heroes.every((h) => h.health === h.maxHealth && h.focus === h.maxFocus)).toBe(true)
     expect(game.lairFilled).toBe(0)
     expect(useUiStore.getState().view).toBe('game')
@@ -139,7 +129,7 @@ describe('setup screen', () => {
     await pickHero(user, 1, 'Wyn')
     await user.click(screen.getByRole('button', { name: '3 heroes' }))
     expect(within(seat(1)).getByText('Wyn Keleas')).toBeInTheDocument()
-    expect(within(seat(3)).getByText('No hero chosen yet.')).toBeInTheDocument()
+    expect(within(seat(3)).getByRole('button', { name: 'Choose hero' })).toBeInTheDocument()
   })
 
   it('saves the draft so a reload keeps it', async () => {

@@ -24,8 +24,8 @@ const buttonVariants = cva(
         /** Blood-red banner: destructive or danger actions. */
         destructive:
           'border-2 border-health-dark bg-destructive text-destructive-foreground shadow-[inset_0_2px_0_rgb(255_255_255/0.25),0_4px_0_var(--health-dark)] hover:brightness-115',
-        /** Wood and iron: secondary actions on parchment panels. */
-        wood: 'border-2 border-wood-900 tk-wood hover:brightness-125',
+        /** Dark leather: secondary actions, mostly on parchment panels. */
+        wood: 'border-2 border-wood-900 bg-linear-to-b from-[#5a4330] to-[#3b2a1c] text-parchment-50 shadow-[inset_0_2px_0_rgb(255_255_255/0.18),0_4px_0_var(--wood-900),0_6px_14px_rgb(0_0_0/0.35)] hover:brightness-125',
         ghost: 'text-parchment-100 hover:bg-stone-800',
         link: 'font-sans text-base font-semibold tracking-normal text-torch-300 normal-case underline-offset-4 hover:underline',
       },

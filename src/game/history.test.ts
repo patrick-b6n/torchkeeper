@@ -134,16 +134,13 @@ describe('summarizeGame', () => {
     })
   })
 
-  it('keeps a custom hero by name and orders heroes by seat', () => {
-    const g = exhaustDungeon(
-      newGame([{ heroId: 'wyn' }, { custom: { name: 'Promo', maxHealth: 7, maxFocus: 4 } }]),
-      NOW,
-    )
+  it('orders heroes by seat', () => {
+    const g = exhaustDungeon(newGame([{ heroId: 'wyn' }, { heroId: 'gerrund' }]), NOW)
     const summary = summarizeGame({ ...g, heroes: g.heroes.toReversed() })
     expect(summary?.cause).toBe('exhausted')
     expect(summary?.heroes.map((h) => [h.heroId, h.customName])).toEqual([
       ['wyn', null],
-      [null, 'Promo'],
+      ['gerrund', null],
     ])
   })
 
@@ -189,7 +186,7 @@ describe('historyTotals', () => {
     expect(totals.lostBeforeLair).toBe(1)
   })
 
-  it('finds the most played hero, counting custom heroes by name', () => {
+  it('finds the most played hero, counting custom heroes of old records by name', () => {
     const totals = historyTotals([
       entry({ heroes: [hero('wyn'), hero(null, 'Promo')] }),
       entry({ heroes: [hero('wyn'), hero(null, ' promo ')] }),

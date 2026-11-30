@@ -1,5 +1,4 @@
 import { describeEquipmentChanges } from '@/components/equipment/equipmentView'
-import { CUSTOM_HERO_ART } from '@/components/setup/heroInfo'
 import { heroById, type DicePool, type HeroAbility } from '@/data'
 import type { HeroState } from '@/game'
 import { localized } from '@/i18n/localized'
@@ -10,18 +9,17 @@ export type HeroView = {
   /** Art slot id part: `hero-<artId>`. */
   artId: string
   name: string
-  /** Race and class, e.g. "Human Paladin"; "Custom hero" for a custom one. */
+  /** Race and class, e.g. "Human Paladin". */
   title: string
-  /** Missing for a custom hero who didn't enter it. */
+  /** Missing only when the hero's data can't be found. */
   speed?: number
   defense?: number
   dice: Partial<DicePool>
-  /** Custom heroes have none. */
   ability: HeroAbility | null
 }
 
 export function heroView(hero: HeroState): HeroView {
-  const base = hero.heroId ? heroById(hero.heroId) : undefined
+  const base = heroById(hero.heroId)
   if (base) {
     return {
       artId: base.id,
@@ -33,16 +31,8 @@ export function heroView(hero: HeroState): HeroView {
       ability: base.ability,
     }
   }
-  const custom = hero.custom
-  return {
-    artId: CUSTOM_HERO_ART,
-    name: custom?.name ?? '',
-    title: m.setup_custom_hero(),
-    speed: custom?.speed,
-    defense: custom?.defense,
-    dice: custom?.dice ?? {},
-    ability: null,
-  }
+  // Unknown id (data from a newer version): show the id rather than crash.
+  return { artId: hero.heroId, name: hero.heroId, title: '', dice: {}, ability: null }
 }
 
 /** The hero's display name, for headings and announcements. */

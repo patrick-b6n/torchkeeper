@@ -1,15 +1,15 @@
+import { Plus } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { NewGameButton } from '@/components/game/GameControls'
-import { NAME_MAX_LENGTH } from '@/components/setup/customHero'
 import { HeroCard } from '@/components/setup/HeroCard'
-import { choiceInfo } from '@/components/setup/heroInfo'
+import { choiceInfo, NAME_MAX_LENGTH } from '@/components/setup/heroInfo'
 import { HeroPicker } from '@/components/setup/HeroPicker'
 import { TextField } from '@/components/setup/TextField'
 import { Panel } from '@/components/theme/Panel'
 import { SEAT_TONES } from '@/components/theme/seats'
 import { Button } from '@/components/ui/button'
-import { heroById, HERO_COUNTS, SOLO_HERO_COUNT, type HeroCount } from '@/data'
+import { heroById, HERO_COUNTS, type HeroCount } from '@/data'
 import type { Game, HeroState } from '@/game'
 import { localized } from '@/i18n/localized'
 import { cn } from '@/lib/utils'
@@ -41,9 +41,8 @@ export function SetupScreen() {
 }
 
 function heroName(hero: HeroState): string {
-  if (hero.custom) return hero.custom.name
-  const data = hero.heroId ? heroById(hero.heroId) : undefined
-  return data ? localized(data.name) : ''
+  const data = heroById(hero.heroId)
+  return data ? localized(data.name) : hero.heroId
 }
 
 function SavedGame({ game }: { game: Game }) {
@@ -66,11 +65,12 @@ function SavedGame({ game }: { game: Game }) {
           <li key={i}>{name}</li>
         ))}
       </ul>
-      <div className="flex flex-col gap-3 sm:flex-row">
+      {/* The primary action sits on the right; stacked on a phone it comes first. */}
+      <div className="flex flex-col-reverse gap-3 sm:flex-row">
+        <NewGameButton variant="wood" className="min-h-16 flex-1 text-xl" />
         <Button size="lg" className="flex-1" onClick={() => setView(initialView(game))}>
           {m.setup_continue()}
         </Button>
-        <NewGameButton variant="wood" className="min-h-16 flex-1 text-xl" />
       </div>
     </Panel>
   )
@@ -147,7 +147,6 @@ function HeroCountPicker({
             </Button>
           ))}
         </div>
-        <p className="text-parchment-100">{m.setup_solo_hint({ count: SOLO_HERO_COUNT })}</p>
       </fieldset>
     </Panel>
   )
@@ -164,7 +163,6 @@ function SeatPanel({
 }) {
   const [open, setOpen] = useState(false)
   const chooseHero = useSetupStore((s) => s.chooseHero)
-  const chooseCustom = useSetupStore((s) => s.chooseCustom)
   const setPlayerName = useSetupStore((s) => s.setPlayerName)
   const info = seat.choice ? choiceInfo(seat.choice) : null
   const titleId = useId()
@@ -176,18 +174,7 @@ function SeatPanel({
       aria-labelledby={titleId}
       className="w-full gap-4 p-4 pt-10"
     >
-      <div
-        className={cn(
-          'flex min-h-20 items-center rounded-md border-2 border-dashed border-wood-900/40 p-2',
-          info && 'border-solid bg-parchment-50/50',
-        )}
-      >
-        {info ? (
-          <HeroCard hero={info} />
-        ) : (
-          <span className="px-2 text-lg text-ink-muted">{m.setup_no_hero()}</span>
-        )}
-      </div>
+      {/* The hero slot itself is the button that opens the picker. */}
       <HeroPicker
         open={open}
         onOpenChange={setOpen}
@@ -195,11 +182,33 @@ function SeatPanel({
         current={seat.choice}
         taken={taken}
         onChooseHero={(heroId) => chooseHero(index, heroId)}
-        onChooseCustom={(custom) => chooseCustom(index, custom)}
       >
-        <Button variant={info ? 'wood' : 'default'}>
-          {info ? m.setup_change_hero() : m.setup_choose_hero()}
-        </Button>
+        <button
+          type="button"
+          className={cn(
+            'flex min-h-20 w-full items-center gap-3 rounded-[12px_8px_13px_7px] border-2 p-2 text-left transition-[filter,transform] hover:brightness-105 active:translate-y-px',
+            info
+              ? 'border-wood-900/50 bg-parchment-50/60 shadow-[0_2px_0_rgb(0_0_0/0.2)]'
+              : 'border-dashed border-torch-700 bg-torch-300/25 font-banner text-2xl font-bold tracking-wide text-ink uppercase',
+          )}
+        >
+          {info ? (
+            <>
+              <span className="sr-only">{m.setup_change_hero()}:</span>
+              <HeroCard hero={info} />
+            </>
+          ) : (
+            <>
+              <span
+                aria-hidden
+                className="grid size-16 shrink-0 place-items-center rounded-[10px_7px_11px_6px] border-2 border-torch-700 bg-linear-to-b from-torch-300 to-torch-500 text-ember shadow-[inset_0_2px_0_rgb(255_255_255/0.45),0_3px_0_var(--torch-700)]"
+              >
+                <Plus className="size-8" strokeWidth={3} />
+              </span>
+              {m.setup_choose_hero()}
+            </>
+          )}
+        </button>
       </HeroPicker>
       <TextField
         label={m.setup_player_name()}

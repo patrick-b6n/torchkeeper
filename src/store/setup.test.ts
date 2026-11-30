@@ -1,5 +1,4 @@
 import {
-  chooseCustom,
   chooseHero,
   emptyDraft,
   missingSeats,
@@ -34,22 +33,16 @@ describe('setup draft', () => {
     expect(setPlayerName(d, 3, 'Bo')).toBe(d)
   })
 
-  it('refuses an invalid custom hero', () => {
-    const d = emptyDraft()
-    expect(chooseCustom(d, 0, { name: ' ', maxHealth: 5, maxFocus: 5 })).toBe(d)
-    expect(chooseCustom(d, 0, { name: 'X', maxHealth: 0, maxFocus: 5 })).toBe(d)
-  })
-
   it('builds the game setup with trimmed player names', () => {
     let d = setHeroCount(emptyDraft(), 3)
     d = chooseHero(d, 0, 'sir-lanon')
-    d = chooseCustom(d, 1, { name: 'Brenna', maxHealth: 7, maxFocus: 4 })
+    d = chooseHero(d, 1, 'gerrund')
     d = chooseHero(d, 2, 'wyn')
     d = setPlayerName(d, 0, '  Ann  ')
     expect(toGameSetup(d)).toEqual({
       seats: [
         { heroId: 'sir-lanon', playerName: 'Ann' },
-        { custom: { name: 'Brenna', maxHealth: 7, maxFocus: 4 }, playerName: '' },
+        { heroId: 'gerrund', playerName: '' },
         { heroId: 'wyn', playerName: '' },
       ],
     })
@@ -88,7 +81,8 @@ describe('setup draft', () => {
     expect(d.seats.map((s) => s.choice)).toEqual([
       { kind: 'hero', heroId: 'wyn' },
       null,
-      { kind: 'custom', custom: { name: 'B', maxHealth: 5, maxFocus: 2, dice: { str: 2 } } },
+      // A custom hero from an older version is dropped.
+      null,
       null,
     ])
     expect(d.seats.map((s) => s.playerName)).toEqual(['Ann', '', '', ''])

@@ -1,5 +1,5 @@
 import { effect, guess, verified } from './names'
-import type { CustomHeroInput, Hero, HeroMatEntry } from './types'
+import type { Hero, HeroMatEntry } from './types'
 
 // Mat entries shared by several heroes.
 const dagger: HeroMatEntry = {
@@ -235,20 +235,4 @@ export const HEROES: readonly Hero[] = [
 
 export function heroById(id: string): Hero | undefined {
   return HEROES.find((hero) => hero.id === id)
-}
-
-const isPositiveInt = (n: number) => Number.isInteger(n) && n > 0
-const isOptionalCount = (n: number | undefined) =>
-  n === undefined || (Number.isInteger(n) && n >= 0)
-
-/** A custom hero needs a name and positive maximum Health and Focus; the rest is optional. */
-export function isValidCustomHero(input: CustomHeroInput): boolean {
-  return (
-    input.name.trim().length > 0 &&
-    isPositiveInt(input.maxHealth) &&
-    isPositiveInt(input.maxFocus) &&
-    isOptionalCount(input.speed) &&
-    isOptionalCount(input.defense) &&
-    Object.values(input.dice ?? {}).every(isOptionalCount)
-  )
 }

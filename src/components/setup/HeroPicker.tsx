@@ -1,14 +1,14 @@
+import { X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { Banner } from '@/components/theme/Banner'
 import { Button } from '@/components/ui/button'
-import { HEROES, type CustomHeroInput } from '@/data'
+import { HEROES } from '@/data'
 import { cn } from '@/lib/utils'
 import { m } from '@/paraglide/messages'
 import type { SeatChoice } from '@/store/setup'
 
-import { CustomHeroForm } from './CustomHeroForm'
 import { HeroCard } from './HeroCard'
 import { baseHeroInfo } from './heroInfo'
 
@@ -24,14 +24,13 @@ type HeroPickerProps = {
   /** Base heroes other seats already have, mapped to that seat (0-based). */
   taken: ReadonlyMap<string, number>
   onChooseHero: (heroId: string) => void
-  onChooseCustom: (custom: CustomHeroInput) => void
   /** The button that opens the picker. As the dialog's trigger it gets the focus back (#18). */
   children: ReactNode
 }
 
 /**
- * Pick a seat's hero: one of the 8 base heroes or a custom one. A hero another seat
- * already has can't be picked again and says which seat has it.
+ * Pick a seat's hero from the 8 base heroes. A hero another seat already has can't be
+ * picked again and says which seat has it.
  */
 export function HeroPicker({
   open,
@@ -40,122 +39,62 @@ export function HeroPicker({
   current,
   taken,
   onChooseHero,
-  onChooseCustom,
   children,
 }: HeroPickerProps) {
-  const [customOpen, setCustomOpen] = useState(false)
-  const close = () => {
-    onOpenChange(false)
-    setCustomOpen(false)
-  }
-
   return (
-    <Dialog.Root
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) setCustomOpen(false)
-        onOpenChange(next)
-      }}
-    >
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
           aria-describedby={undefined}
           className={cn(
-            'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-1.5rem),56rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[18px_12px_20px_11px/13px_19px_11px_18px] tk-parchment',
+            'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-1.5rem),76rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[18px_12px_20px_11px/13px_19px_11px_18px] tk-parchment',
             'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           )}
         >
           <div className="flex items-center justify-between gap-3 border-b-2 border-wood-900/30 p-3 pl-4">
             <Banner tone="ochre" className="text-xl">
               <Dialog.Title asChild>
-                <span>
-                  {customOpen
-                    ? m.setup_custom_title({ seat: seat + 1 })
-                    : m.setup_pick_title({ seat: seat + 1 })}
-                </span>
+                <span>{m.setup_pick_title({ seat: seat + 1 })}</span>
               </Dialog.Title>
             </Banner>
             <Dialog.Close asChild>
-              <Button variant="wood">{m.setup_close()}</Button>
+              <Button variant="wood" size="icon" aria-label={m.setup_close()}>
+                <X aria-hidden className="size-7" strokeWidth={3} />
+              </Button>
             </Dialog.Close>
           </div>
-          <div className="overflow-y-auto overscroll-contain p-4">
-            {customOpen ? (
-              <CustomHeroForm
-                initial={current?.kind === 'custom' ? current.custom : null}
-                onBack={() => setCustomOpen(false)}
-                onSubmit={(custom) => {
-                  onChooseCustom(custom)
-                  close()
-                }}
-              />
-            ) : (
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {HEROES.map((hero) => {
-                  const holder = taken.get(hero.id)
-                  const takenElsewhere = holder !== undefined && holder !== seat
-                  const selected = current?.kind === 'hero' && current.heroId === hero.id
-                  return (
-                    <li key={hero.id}>
-                      <button
-                        type="button"
-                        className={TILE}
-                        disabled={takenElsewhere}
-                        aria-pressed={selected}
-                        onClick={() => {
-                          onChooseHero(hero.id)
-                          close()
-                        }}
-                      >
-                        <HeroCard hero={baseHeroInfo(hero)} />
-                        {takenElsewhere && (
-                          <span className="shrink-0 rounded bg-stone-700 px-2 py-0.5 font-banner text-sm font-bold text-parchment-50 uppercase">
-                            {m.setup_taken_by({ seat: holder + 1 })}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  )
-                })}
-                <li>
+          <ul className="grid gap-3 overflow-y-auto overscroll-contain p-4 sm:grid-cols-2 lg:grid-cols-4">
+            {HEROES.map((hero) => {
+              const holder = taken.get(hero.id)
+              const takenElsewhere = holder !== undefined && holder !== seat
+              const selected = current?.heroId === hero.id
+              return (
+                <li key={hero.id}>
                   <button
                     type="button"
                     className={TILE}
-                    aria-pressed={current?.kind === 'custom'}
-                    onClick={() => setCustomOpen(true)}
+                    disabled={takenElsewhere}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      onChooseHero(hero.id)
+                      onOpenChange(false)
+                    }}
                   >
-                    <span className="flex min-w-0 items-center gap-3">
-                      <CustomHeroArt />
-                      <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="font-banner text-xl leading-tight font-bold text-ink">
-                          {m.setup_custom_hero()}
-                        </span>
-                        <span className="text-sm leading-tight text-ink-muted">
-                          {current?.kind === 'custom' ? current.custom.name : m.setup_custom_hint()}
-                        </span>
+                    <HeroCard hero={baseHeroInfo(hero)} className="[&_span]:whitespace-nowrap" />
+                    {takenElsewhere && (
+                      <span className="shrink-0 rounded bg-stone-700 px-2 py-0.5 font-banner text-sm font-bold text-parchment-50 uppercase">
+                        {m.setup_taken_by({ seat: holder + 1 })}
                       </span>
-                    </span>
+                    )}
                   </button>
                 </li>
-              </ul>
-            )}
-          </div>
+              )
+            })}
+          </ul>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
-  )
-}
-
-/** Stand-in face for the custom hero tile: a "+" on stone, in the size of a hero's art. */
-function CustomHeroArt() {
-  return (
-    <span
-      aria-hidden="true"
-      className="grid size-16 shrink-0 place-items-center rounded-[10px_7px_11px_6px] tk-stone font-banner text-4xl font-bold text-parchment-100"
-    >
-      +
-    </span>
   )
 }

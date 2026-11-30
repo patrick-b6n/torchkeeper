@@ -1,14 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
-import {
-  heroById,
-  HERO_COUNTS,
-  isValidCustomHero,
-  type CustomHeroInput,
-  type DicePool,
-  type HeroCount,
-} from '@/data'
+import { heroById, HERO_COUNTS, type HeroCount } from '@/data'
 import type { GameSetup, SeatSetup } from '@/game'
 
 /** localStorage key of the setup screen's draft, so a reload mid-setup keeps the picks. */
@@ -18,9 +11,10 @@ export const SETUP_STORAGE_KEY = 'torchkeeper.setup'
 export const MAX_SEATS = 4
 
 /** What a seat on the setup screen holds before the game starts. */
-export type SeatChoice =
-  | { readonly kind: 'hero'; readonly heroId: string }
-  | { readonly kind: 'custom'; readonly custom: CustomHeroInput }
+export interface SeatChoice {
+  readonly kind: 'hero'
+  readonly heroId: string
+}
 
 export interface SeatDraft {
   readonly choice: SeatChoice | null
@@ -39,7 +33,6 @@ export interface SetupDraft {
 export interface SetupState extends SetupDraft {
   setHeroCount: (count: HeroCount) => void
   chooseHero: (seat: number, heroId: string) => void
-  chooseCustom: (seat: number, custom: CustomHeroInput) => void
   setPlayerName: (seat: number, name: string) => void
   /** Back to an empty draft (after a game starts). */
   reset: () => void
@@ -99,11 +92,6 @@ export function chooseHero(draft: SetupDraft, seat: number, heroId: string): Set
   return setSeat(draft, seat, (s) => ({ ...s, choice: { kind: 'hero', heroId } }))
 }
 
-export function chooseCustom(draft: SetupDraft, seat: number, custom: CustomHeroInput): SetupDraft {
-  if (!isValidCustomHero(custom)) return draft
-  return setSeat(draft, seat, (s) => ({ ...s, choice: { kind: 'custom', custom } }))
-}
-
 export function setPlayerName(draft: SetupDraft, seat: number, playerName: string): SetupDraft {
   return setSeat(draft, seat, (s) => ({ ...s, playerName }))
 }
@@ -120,11 +108,7 @@ export function toGameSetup(draft: SetupDraft): GameSetup | null {
     const playerName = seat.playerName.trim()
     const { choice } = seat
     if (!choice) return []
-    return [
-      choice.kind === 'hero'
-        ? { heroId: choice.heroId, playerName }
-        : { custom: choice.custom, playerName },
-    ]
+    return [{ heroId: choice.heroId, playerName }]
   })
   return { seats }
 }
@@ -133,31 +117,6 @@ export function toGameSetup(draft: SetupDraft): GameSetup | null {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
-}
-
-function readCustom(value: unknown): CustomHeroInput | null {
-  if (!isRecord(value)) return null
-  const { name, maxHealth, maxFocus, speed, defense, dice } = value
-  if (typeof name !== 'string' || typeof maxHealth !== 'number' || typeof maxFocus !== 'number')
-    return null
-  const custom: CustomHeroInput = {
-    name,
-    maxHealth,
-    maxFocus,
-    ...(typeof speed === 'number' && { speed }),
-    ...(typeof defense === 'number' && { defense }),
-    ...(isRecord(dice) && { dice: readDice(dice) }),
-  }
-  return isValidCustomHero(custom) ? custom : null
-}
-
-function readDice(dice: Record<string, unknown>): Partial<DicePool> {
-  const out: Partial<Record<keyof DicePool, number>> = {}
-  for (const kind of ['str', 'agi', 'int'] as const) {
-    const n = dice[kind]
-    if (typeof n === 'number') out[kind] = n
-  }
-  return out
 }
 
 function isHeroCount(value: unknown): value is HeroCount {
@@ -169,14 +128,13 @@ function readChoice(value: unknown): SeatChoice | null {
   if (value.kind === 'hero' && typeof value.heroId === 'string' && heroById(value.heroId)) {
     return { kind: 'hero', heroId: value.heroId }
   }
-  if (value.kind === 'custom') {
-    const custom = readCustom(value.custom)
-    return custom ? { kind: 'custom', custom } : null
-  }
   return null
 }
 
-/** A saved draft, cleaned up: anything unreadable falls back to an empty seat or 2 heroes. */
+/**
+ * A saved draft, cleaned up: anything unreadable (including a custom hero from an older
+ * version) falls back to an empty seat or 2 heroes.
+ */
 export function readDraft(persisted: unknown): SetupDraft {
   const draft = emptyDraft()
   if (!isRecord(persisted)) return draft
@@ -203,7 +161,6 @@ export const useSetupStore = create<SetupState>()(
       ...emptyDraft(),
       setHeroCount: (count) => set((s) => setHeroCount(s, count)),
       chooseHero: (seat, heroId) => set((s) => chooseHero(s, seat, heroId)),
-      chooseCustom: (seat, custom) => set((s) => chooseCustom(s, seat, custom)),
       setPlayerName: (seat, name) => set((s) => setPlayerName(s, seat, name)),
       reset: () => set(emptyDraft()),
     }),

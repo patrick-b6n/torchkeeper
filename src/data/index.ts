@@ -3,7 +3,7 @@
  * effects are short summaries in our own words, and every entry has a stable `id`.
  */
 export * from './types'
-export { HEROES, heroById, isValidCustomHero } from './heroes'
+export { HEROES, heroById } from './heroes'
 export { LEGENDARY_SETS, LOOT, lootById } from './loot'
 export { SPELLS, spellById } from './spells'
 export {

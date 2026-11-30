@@ -46,7 +46,9 @@ test('a full game can be played with the keyboard only', async ({ page }) => {
   ] as const) {
     await press(
       page,
-      page.getByRole('region', { name: `Seat ${seat}` }).getByRole('button', { name: /hero$/i }),
+      page
+        .getByRole('region', { name: `Seat ${seat}` })
+        .getByRole('button', { name: /^(Choose|Change) hero/ }),
     )
     const dialog = page.getByRole('dialog', { name: `Hero for seat ${seat}` })
     await press(page, dialog.getByRole('button', { name: new RegExp(`^${hero}`) }))
@@ -55,7 +57,7 @@ test('a full game can be played with the keyboard only', async ({ page }) => {
     await expect(
       page
         .getByRole('region', { name: `Seat ${seat}` })
-        .getByRole('button', { name: 'Change hero' }),
+        .getByRole('button', { name: /^Change hero/ }),
     ).toBeFocused()
   }
   await press(page, page.getByRole('button', { name: 'Start game' }))

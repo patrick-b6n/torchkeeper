@@ -67,7 +67,6 @@ describe('createGame', () => {
     expect(game.heroes[0]).toMatchObject({
       seat: 0,
       heroId: 'sir-lanon',
-      custom: null,
       playerName: 'Ann',
       health: lanon.stats.health,
       maxHealth: lanon.stats.health,
@@ -91,14 +90,6 @@ describe('createGame', () => {
       spell: [null, null],
     })
     expect(coveredMatEntries(hero)).toEqual([])
-  })
-
-  it('supports custom heroes', () => {
-    const game = createGame(
-      { seats: [{ heroId: 'wyn' }, { custom: { name: 'Promo', maxHealth: 7, maxFocus: 4 } }] },
-      OPTS,
-    )
-    expect(game.heroes[1]).toMatchObject({ heroId: null, health: 7, maxHealth: 7, focus: 4 })
   })
 
   it('rejects bad hero counts, duplicates and unknown heroes', () => {

@@ -23,7 +23,7 @@ export async function startTwoHeroGame(page: Page) {
   ] as const) {
     await page
       .getByRole('region', { name: `Seat ${seat}` })
-      .getByRole('button', { name: /hero$/i })
+      .getByRole('button', { name: /^(Choose|Change) hero/ })
       .click()
     const dialog = page.getByRole('dialog', { name: `Hero for seat ${seat}` })
     await dialog.getByRole('button', { name: new RegExp(`^${hero}`) }).click()

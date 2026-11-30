@@ -7,10 +7,7 @@ import { undo, useGameStore } from '@/store/game'
 import { useUiStore } from '@/store/ui'
 
 const SETUP: GameSetup = {
-  seats: [
-    { heroId: 'sir-lanon', playerName: 'Ann' },
-    { custom: { name: 'Brenna', maxHealth: 3, maxFocus: 2, speed: 2 } },
-  ],
+  seats: [{ heroId: 'sir-lanon', playerName: 'Ann' }, { heroId: 'gerrund' }],
 }
 
 function startGame(setup: GameSetup = SETUP) {
@@ -71,48 +68,43 @@ describe('hero panel', () => {
     expect(ability).toHaveTextContent('Check: Intelligence dice, 4 or higher')
   })
 
-  it('a custom hero shows only the stats that were entered and no ability', () => {
-    render(<App />)
-    startGame()
-    const brenna = hero('Brenna')
-    expect(within(brenna).getByText('Custom hero')).toBeInTheDocument()
-    expect(within(brenna).getByRole('list', { name: 'Stats' })).toHaveTextContent(/^Speed2$/)
-    expect(within(brenna).queryByText(/Ability/)).not.toBeInTheDocument()
-  })
-
   it('±1 is clamped to 0..max: the buttons stop at the ends', async () => {
     const user = userEvent.setup()
     render(<App />)
     startGame()
-    const brenna = hero('Brenna')
+    const gerrund = hero('Gerrund the Blue')
 
-    expect(within(brenna).getByRole('button', { name: '+1 Health' })).toBeDisabled()
-    expect(within(brenna).getByRole('button', { name: '+1 Focus' })).toBeDisabled()
+    expect(within(gerrund).getByRole('button', { name: '+1 Health' })).toBeDisabled()
+    expect(within(gerrund).getByRole('button', { name: '+1 Focus' })).toBeDisabled()
 
-    await tap(user, brenna, '−1 Focus', 2)
-    expect(value(brenna, 'Focus')).toHaveTextContent('0 / of 2')
-    expect(within(brenna).getByRole('button', { name: '−1 Focus' })).toBeDisabled()
-    expect(useGameStore.getState().game!.heroes[1]!.stats.focusSpent).toBe(2)
-    expect(steps()).toBe(2)
+    await tap(user, gerrund, '−1 Focus', 8)
+    expect(value(gerrund, 'Focus')).toHaveTextContent('0 / of 8')
+    expect(within(gerrund).getByRole('button', { name: '−1 Focus' })).toBeDisabled()
+    expect(useGameStore.getState().game!.heroes[1]!.stats.focusSpent).toBe(8)
+    expect(steps()).toBe(8)
   })
 
   it('at 0 Health the hero is Unconscious, and +1 Health brings them back', async () => {
     const user = userEvent.setup()
     render(<App />)
     startGame()
-    const brenna = hero('Brenna')
+    const gerrund = hero('Gerrund the Blue')
 
-    await tap(user, brenna, '−1 Health', 3)
-    expect(value(brenna, 'Health')).toHaveTextContent('0 / of 3')
-    expect(brenna).toHaveAttribute('data-unconscious', 'true')
-    expect(brenna).toHaveAccessibleDescription('Unconscious. +1 Health brings this hero back.')
-    expect(announcement()).toHaveTextContent('Brenna: Health 0 of 3. Brenna is unconscious.')
+    await tap(user, gerrund, '−1 Health', 5)
+    expect(value(gerrund, 'Health')).toHaveTextContent('0 / of 5')
+    expect(gerrund).toHaveAttribute('data-unconscious', 'true')
+    expect(gerrund).toHaveAccessibleDescription('Unconscious. +1 Health brings this hero back.')
+    expect(announcement()).toHaveTextContent(
+      'Gerrund the Blue: Health 0 of 5. Gerrund the Blue is unconscious.',
+    )
     expect(useGameStore.getState().game!.heroes[1]!.stats.knockouts).toBe(1)
 
-    await tap(user, brenna, '+1 Health')
-    expect(brenna).not.toHaveAttribute('data-unconscious')
-    expect(within(brenna).queryByText('Unconscious')).not.toBeInTheDocument()
-    expect(announcement()).toHaveTextContent('Brenna: Health 1 of 3. Brenna is back on their feet.')
+    await tap(user, gerrund, '+1 Health')
+    expect(gerrund).not.toHaveAttribute('data-unconscious')
+    expect(within(gerrund).queryByText('Unconscious')).not.toBeInTheDocument()
+    expect(announcement()).toHaveTextContent(
+      'Gerrund the Blue: Health 1 of 5. Gerrund the Blue is back on their feet.',
+    )
   })
 
   it('Rest adds +3 Health and +5 Focus, capped, as one undo step', async () => {
@@ -152,17 +144,10 @@ describe('hero panel', () => {
   it('shows all four heroes of a 4-hero game', () => {
     render(<App />)
     startGame({
-      seats: [
-        { heroId: 'ethairna' },
-        { heroId: 'grok' },
-        { heroId: 'wyn' },
-        { custom: { name: 'Kael', maxHealth: 6, maxFocus: 6 } },
-      ],
+      seats: [{ heroId: 'ethairna' }, { heroId: 'grok' }, { heroId: 'wyn' }, { heroId: 'gerrund' }],
     })
     const area = screen.getByRole('region', { name: 'Heroes' })
     expect(within(area).getAllByRole('region')).toHaveLength(4)
-    expect(hero('Kael')).toBeInTheDocument()
-    // A custom hero with no optional stats has no stats list.
-    expect(within(hero('Kael')).queryByRole('list', { name: 'Stats' })).not.toBeInTheDocument()
+    expect(hero('Gerrund the Blue')).toBeInTheDocument()
   })
 })

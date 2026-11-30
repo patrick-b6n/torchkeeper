@@ -4,7 +4,7 @@ import type { Game } from './types'
  * Version of the saved `Game` shape. Bump it whenever `Game` changes in a way old saves
  * don't match, and teach `migrateGame` to upgrade the previous version.
  */
-export const GAME_SCHEMA_VERSION = 1
+export const GAME_SCHEMA_VERSION = 2
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
@@ -31,8 +31,25 @@ export function isGame(value: unknown): value is Game {
  * schema. Returns `null` when it can't, and the save is then discarded.
  */
 export function migrateGame(value: unknown, version: number): Game | null {
-  // Version 1 is the first schema; there is nothing older to upgrade yet. Future
-  // versions add steps here, e.g. `if (version < 2) value = v1ToV2(value)`.
   if (version > GAME_SCHEMA_VERSION) return null
+  if (version < 2) value = v1ToV2(value)
   return isGame(value) ? value : null
+}
+
+/**
+ * Version 2 dropped custom heroes: every hero is a base hero. A saved game with a custom
+ * hero can't be continued and is discarded; the others lose the unused `custom` field.
+ */
+function v1ToV2(value: unknown): unknown {
+  if (!isObject(value) || !Array.isArray(value.heroes)) return null
+  const heroes: unknown[] = value.heroes
+  if (!heroes.every((h) => isObject(h) && typeof h.heroId === 'string')) return null
+  return {
+    ...value,
+    heroes: heroes.map((h) => {
+      if (!isObject(h)) return h
+      const { custom: _custom, ...rest } = h
+      return rest
+    }),
+  }
 }

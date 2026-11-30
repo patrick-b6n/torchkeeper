@@ -19,23 +19,11 @@ function heroState(seat: SeatSetup, index: number): HeroState {
     equipment: emptyEquipment(),
     stats: { damageTaken: 0, focusSpent: 0, knockouts: 0 },
   }
-  if ('custom' in seat) {
-    return {
-      ...base,
-      heroId: null,
-      custom: seat.custom,
-      health: seat.custom.maxHealth,
-      maxHealth: seat.custom.maxHealth,
-      focus: seat.custom.maxFocus,
-      maxFocus: seat.custom.maxFocus,
-    }
-  }
   const hero = heroById(seat.heroId)
   if (!hero) throw new Error(`Unknown hero: ${seat.heroId}`)
   return {
     ...base,
     heroId: hero.id,
-    custom: null,
     health: hero.stats.health,
     maxHealth: hero.stats.health,
     focus: hero.stats.focus,
@@ -55,7 +43,7 @@ function isHeroCount(n: number): n is HeroCount {
 export function createGame(setup: GameSetup, options: { id: string; now: number }): Game {
   const count = setup.seats.length
   if (!isHeroCount(count)) throw new Error(`A game needs 2–4 heroes, got ${count}`)
-  const baseIds = setup.seats.flatMap((seat) => ('heroId' in seat ? [seat.heroId] : []))
+  const baseIds = setup.seats.map((seat) => seat.heroId)
   if (new Set(baseIds).size !== baseIds.length) throw new Error('A hero can only be picked once')
 
   const layout = activeTorchLayout(1)

@@ -88,12 +88,12 @@ export function itemName(item: EquippedItem): string {
   return cardView(item.id)?.name ?? item.id
 }
 
-/** The hero's two mat entries; `null` for a custom hero, whose entries aren't known. */
+/** The hero's two mat entries; `null` when the hero's data can't be found. */
 export function matEntries(hero: HeroState): readonly HeroMatEntry[] | null {
-  return hero.heroId ? (heroById(hero.heroId)?.matEntries ?? null) : null
+  return heroById(hero.heroId)?.matEntries ?? null
 }
 
-/** Name of mat entry `index` ("Hammer"), or "Mat entry 1" for a custom hero. */
+/** Name of mat entry `index` ("Hammer"), or "Mat entry 1" when it isn't known. */
 export function matEntryName(hero: HeroState, index: number): string {
   const entry = matEntries(hero)?.[index]
   return entry ? localized(entry.name) : m.equip_mat_entry({ number: index + 1 })

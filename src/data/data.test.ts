@@ -8,7 +8,6 @@ import {
   HERO_COUNTS,
   HEROES,
   heroById,
-  isValidCustomHero,
   lairHeartSlots,
   LEGENDARY_SETS,
   LOOT,
@@ -111,24 +110,6 @@ describe('heroes', () => {
     })
     expect(lanon?.ability.check).toEqual({ die: 'int', target: 4 })
     expect(lanon?.matEntries.map((entry) => entry.name.de)).toEqual(['Hammer', 'Heilende Hand'])
-  })
-
-  it('validates custom heroes: name, max Health and max Focus required', () => {
-    expect(isValidCustomHero({ name: 'Bob', maxHealth: 7, maxFocus: 4 })).toBe(true)
-    expect(
-      isValidCustomHero({
-        name: 'Bob',
-        maxHealth: 7,
-        maxFocus: 4,
-        speed: 3,
-        defense: 2,
-        dice: { str: 2 },
-      }),
-    ).toBe(true)
-    expect(isValidCustomHero({ name: '  ', maxHealth: 7, maxFocus: 4 })).toBe(false)
-    expect(isValidCustomHero({ name: 'Bob', maxHealth: 0, maxFocus: 4 })).toBe(false)
-    expect(isValidCustomHero({ name: 'Bob', maxHealth: 7, maxFocus: 1.5 })).toBe(false)
-    expect(isValidCustomHero({ name: 'Bob', maxHealth: 7, maxFocus: 4, speed: -1 })).toBe(false)
   })
 })
 

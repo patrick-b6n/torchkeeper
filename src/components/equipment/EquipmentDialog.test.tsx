@@ -8,11 +8,7 @@ import { useUiStore } from '@/store/ui'
 function startGame() {
   act(() => {
     useGameStore.getState().startGame({
-      seats: [
-        { heroId: 'sir-lanon' },
-        { heroId: 'wyn' },
-        { custom: { name: 'Brenna', maxHealth: 4, maxFocus: 3 } },
-      ],
+      seats: [{ heroId: 'sir-lanon' }, { heroId: 'wyn' }, { heroId: 'gerrund' }],
     })
     useUiStore.getState().setView('game')
   })
@@ -110,11 +106,11 @@ describe('equipment dialog', () => {
     expect(within(dialog()).getByRole('button', { name: /^Claw of Darkness/ })).toBeEnabled()
   })
 
-  it('takes a custom item, and covers a custom hero’s mat entry', async () => {
+  it('takes a custom item, and it covers the mat entry', async () => {
     const user = userEvent.setup()
     render(<App />)
     startGame()
-    const d = await openEquipment(user, 'Brenna')
+    const d = await openEquipment(user, 'Gerrund the Blue')
     await user.click(within(d).getByRole('button', { name: /Hand 1 · Empty/ }))
     const add = within(dialog()).getByRole('button', { name: 'Equip' })
     expect(add).toBeDisabled()
@@ -122,7 +118,7 @@ describe('equipment dialog', () => {
     await user.click(add)
     expect(hero(2).equipment.hand[0]).toEqual({ kind: 'custom', name: 'Promo Blade' })
     expect(within(dialog()).getByText('Promo Blade')).toBeInTheDocument()
-    expect(within(dialog()).getByText('Mat entry 1')).toHaveClass('line-through')
+    expect(within(dialog()).getByText('Dagger')).toHaveClass('line-through')
   })
 
   it('shows legendary set badges as a reminder without changing stats', async () => {

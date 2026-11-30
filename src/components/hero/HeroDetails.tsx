@@ -11,15 +11,15 @@ import type { HeroView } from './heroView'
 const DICE: readonly DieKind[] = ['str', 'agi', 'int']
 
 const DICE_LABEL: Record<DieKind, () => string> = {
-  str: m.setup_custom_dice_str,
-  agi: m.setup_custom_dice_agi,
-  int: m.setup_custom_dice_int,
+  str: m.hero_dice_str,
+  agi: m.hero_dice_agi,
+  int: m.hero_dice_int,
 }
 
 /**
  * Speed, Defense and the STR / AGI / INT dice, read-only. Each value is an icon plus a
- * number with a hidden label, so it never relies on colour. Stats a custom hero didn't
- * enter are left out; with none at all, nothing is rendered.
+ * number with a hidden label, so it never relies on colour. Missing stats are left out;
+ * with none at all, nothing is rendered.
  */
 export function HeroStats({ hero, className }: { hero: HeroView; className?: string }) {
   const items = [

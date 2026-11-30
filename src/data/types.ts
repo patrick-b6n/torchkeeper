@@ -79,16 +79,6 @@ export interface Hero extends Entity {
   readonly matEntries: readonly [HeroMatEntry, HeroMatEntry]
 }
 
-/** What a player types in to play a hero that is not in the data (e.g. from a promo). */
-export interface CustomHeroInput {
-  readonly name: string
-  readonly maxHealth: number
-  readonly maxFocus: number
-  readonly speed?: number
-  readonly defense?: number
-  readonly dice?: Partial<DicePool>
-}
-
 // Loot ----------------------------------------------------------------------------------
 
 export type ItemType = 'hand' | 'garb' | 'trinket'

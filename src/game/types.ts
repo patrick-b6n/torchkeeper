@@ -1,4 +1,4 @@
-import type { Act, CustomHeroInput, GoblinSlot, HeroCount, ItemType } from '@/data'
+import type { Act, GoblinSlot, HeroCount, ItemType } from '@/data'
 
 /**
  * The saved game model. Everything here is plain JSON: it is written to localStorage
@@ -42,10 +42,8 @@ export interface HeroStatsCounters {
 export interface HeroState {
   /** Seat at the table, 0-based, in setup order. Stable for the whole game. */
   readonly seat: number
-  /** A base hero's id from `@/data`, or `null` for a custom hero. */
-  readonly heroId: string | null
-  /** Only set for a custom hero. */
-  readonly custom: CustomHeroInput | null
+  /** A base hero's id from `@/data`. */
+  readonly heroId: string
   /** Optional, may be empty. */
   readonly playerName: string
   readonly health: number
@@ -140,9 +138,10 @@ export interface Game {
 }
 
 /** One seat chosen on the setup screen (#7). */
-export type SeatSetup =
-  | { readonly heroId: string; readonly playerName?: string }
-  | { readonly custom: CustomHeroInput; readonly playerName?: string }
+export interface SeatSetup {
+  readonly heroId: string
+  readonly playerName?: string
+}
 
 export interface GameSetup {
   readonly seats: readonly SeatSetup[]

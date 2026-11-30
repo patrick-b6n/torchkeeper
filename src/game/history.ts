@@ -10,7 +10,10 @@ import type { DefeatCause, Game } from './types'
  */
 export interface FinishedHero {
   readonly heroId: string | null
-  /** Only set for a custom hero. */
+  /**
+   * The name of a custom hero, which older versions of the app allowed. New games only
+   * have base heroes, so this is `null` for them; old records keep their name.
+   */
   readonly customName: string | null
   readonly playerName: string
   readonly damageTaken: number
@@ -58,7 +61,7 @@ export function summarizeGame(game: Game): FinishedGame | null {
       .toSorted((a, b) => a.seat - b.seat)
       .map((hero) => ({
         heroId: hero.heroId,
-        customName: hero.heroId ? null : (hero.custom?.name ?? ''),
+        customName: null,
         playerName: hero.playerName,
         damageTaken: hero.stats.damageTaken,
         focusSpent: hero.stats.focusSpent,

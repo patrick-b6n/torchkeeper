@@ -1,12 +1,11 @@
-import { heroById, type CustomHeroInput, type Hero } from '@/data'
+import { heroById, type Hero } from '@/data'
 import { localized } from '@/i18n/localized'
-import { m } from '@/paraglide/messages'
 import type { SeatChoice } from '@/store/setup'
 
 import type { HeroCardInfo } from './HeroCard'
 
-/** Art slot id for custom heroes: they share one `hero-custom` slot. */
-export const CUSTOM_HERO_ART = 'custom'
+/** Longest player name, so it still fits on a hero panel. */
+export const NAME_MAX_LENGTH = 24
 
 export function baseHeroInfo(hero: Hero): HeroCardInfo {
   return {
@@ -18,18 +17,7 @@ export function baseHeroInfo(hero: Hero): HeroCardInfo {
   }
 }
 
-export function customHeroInfo(custom: CustomHeroInput): HeroCardInfo {
-  return {
-    artId: CUSTOM_HERO_ART,
-    name: custom.name,
-    title: m.setup_custom_hero(),
-    health: custom.maxHealth,
-    focus: custom.maxFocus,
-  }
-}
-
 export function choiceInfo(choice: SeatChoice): HeroCardInfo | null {
-  if (choice.kind === 'custom') return customHeroInfo(choice.custom)
   const hero = heroById(choice.heroId)
   return hero ? baseHeroInfo(hero) : null
 }
