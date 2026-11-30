@@ -39,7 +39,10 @@ async function tap(user: UserEvent, panel: HTMLElement, name: string, times = 1)
 }
 
 const steps = () => useGameStore.temporal.getState().pastStates.length
-const announcement = () => screen.getByText((_, el) => el?.getAttribute('aria-atomic') === 'true')
+const announcement = () =>
+  within(screen.getByRole('region', { name: 'Heroes' })).getByText(
+    (_, el) => el?.getAttribute('aria-atomic') === 'true',
+  )
 
 afterEach(() => {
   act(() => {

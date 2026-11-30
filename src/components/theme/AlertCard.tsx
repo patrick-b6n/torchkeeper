@@ -16,6 +16,12 @@ type AlertCardProps = {
   icon?: ReactNode
   tone?: BannerTone
   dismissLabel?: string
+  /** Shown above the dismiss button, which then turns into a quieter secondary button. */
+  primaryAction?: ReactNode
+  /** Small extra controls under the dismiss button, e.g. Undo. */
+  footer?: ReactNode
+  /** A short line above the icon, e.g. "Event 1 of 3". */
+  badge?: string
 }
 
 /**
@@ -30,6 +36,9 @@ export function AlertCard({
   icon,
   tone = 'red',
   dismissLabel,
+  primaryAction,
+  footer,
+  badge,
 }: AlertCardProps) {
   return (
     <AlertDialog.Root
@@ -51,15 +60,20 @@ export function AlertCard({
               <span>{title}</span>
             </AlertDialog.Title>
           </Banner>
+          {badge && <p className="text-sm font-semibold text-ink-muted">{badge}</p>}
           {icon && <div className="[&_svg]:size-16">{icon}</div>}
           <AlertDialog.Description asChild>
-            <div className="text-lg text-ink">{children}</div>
+            <div className="max-h-[50dvh] w-full overflow-y-auto text-lg text-ink">{children}</div>
           </AlertDialog.Description>
-          <AlertDialog.Action asChild>
-            <Button size="lg" className="w-full">
-              {dismissLabel ?? m.alert_dismiss()}
-            </Button>
-          </AlertDialog.Action>
+          <div className="flex w-full flex-col gap-3">
+            {primaryAction}
+            <AlertDialog.Action asChild>
+              <Button size="lg" variant={primaryAction ? 'wood' : 'default'} className="w-full">
+                {dismissLabel ?? m.alert_dismiss()}
+              </Button>
+            </AlertDialog.Action>
+            {footer}
+          </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>

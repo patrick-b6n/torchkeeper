@@ -1,19 +1,34 @@
-import { HeartIcon, TorchIcon } from '@/components/icons/icons'
+import { HeartIcon } from '@/components/icons/icons'
 import { Counter } from '@/components/theme/Counter'
 import { Panel } from '@/components/theme/Panel'
 import { Button } from '@/components/ui/button'
-import { lairHeartSlots, MINIONS, minionById } from '@/data'
-import { activeTorchLayout, addMinion, changeMinionHealth, nudgeTorch, stepsToSkull } from '@/game'
+import { BOSS_HEALTH_MAX, BOSSES, lairHeartSlots, MINIONS, minionById } from '@/data'
+import { activeTorchLayout, addMinion, changeMinionHealth, startSpace, type Game } from '@/game'
 import { localized } from '@/i18n/localized'
 import { m } from '@/paraglide/messages'
 import { useGameStore, useUndoHistory } from '@/store/game'
 
 const step = (next: number, current: number): 1 | -1 => (next > current ? 1 : -1)
 
+/** A stand-in for "Enter the Lair" (#13), so Act 2 can be played before it exists. */
+function enterAct2(game: Game, bossId: string): Game {
+  return {
+    ...game,
+    act: 2,
+    torch: startSpace(activeTorchLayout(2), game.heroCount),
+    boss: {
+      id: bossId,
+      markers: game.heroes.map(() => BOSS_HEALTH_MAX),
+      coveredAltars: [],
+      lastDamaged: null,
+    },
+  }
+}
+
 /**
- * Dev-only: raw torch and minion controls for the game store, so undo, compound actions and
- * reloads can be tried in the browser. The heroes moved to real panels in #8; the rest is
- * replaced by #10–#13. Not in production builds.
+ * Dev-only: raw minion controls for the game store, so a minion kill (+6 torch, Lair slot)
+ * and the Enemy Action alert can be tried in the browser. Heroes (#8) and the torch (#10)
+ * have real panels; #11 replaces the rest and deletes this file. Not in production builds.
  */
 export default function StoreSandbox() {
   const game = useGameStore((s) => s.game)
@@ -21,8 +36,8 @@ export default function StoreSandbox() {
   const steps = useUndoHistory((s) => s.pastStates.length)
   if (!game) return null
 
-  const layout = activeTorchLayout(game.act)
   const nextMinion = MINIONS[game.minions.length % MINIONS.length]!
+  const nextBoss = BOSSES[0]!
 
   return (
     <Panel
@@ -31,11 +46,9 @@ export default function StoreSandbox() {
       titleTone="stone"
       className="gap-4 p-4 pt-8"
     >
-      <p className="text-parchment-200 text-sm">{m.dev_sandbox_intro()}</p>
+      <p className="text-sm text-parchment-300">{m.dev_sandbox_intro()}</p>
       <p data-testid="sandbox-summary" className="font-mono text-sm text-parchment-100">
         {m.dev_sandbox_summary({
-          torch: game.torch,
-          left: stepsToSkull(layout, game.torch),
           lair: game.lairFilled,
           slots: lairHeartSlots(game.heroCount),
           kills: game.stats.minionsKilled,
@@ -44,19 +57,17 @@ export default function StoreSandbox() {
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <TorchIcon className="size-8" aria-hidden />
-        <Button variant="secondary" onClick={() => apply((g) => nudgeTorch(g, -1))}>
-          {m.dev_sandbox_torch_down()}
-        </Button>
-        <Button variant="secondary" onClick={() => apply((g) => nudgeTorch(g, 1))}>
-          {m.dev_sandbox_torch_up()}
-        </Button>
         <Button
           variant="secondary"
           onClick={() => apply((g) => addMinion(g, { minionId: nextMinion.id }))}
         >
           {m.dev_sandbox_add_minion({ name: localized(nextMinion.name) })}
         </Button>
+        {game.act === 1 && (
+          <Button variant="secondary" onClick={() => apply((g) => enterAct2(g, nextBoss.id))}>
+            {m.dev_sandbox_act2({ boss: localized(nextBoss.name) })}
+          </Button>
+        )}
       </div>
 
       {game.minions.length > 0 && (

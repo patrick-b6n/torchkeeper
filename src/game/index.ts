@@ -26,6 +26,17 @@ export {
   type CardLocation,
   type LegendarySetProgress,
 } from './equipment'
+export {
+  addGoblin,
+  advanceTorch,
+  dismissAlert,
+  moveTorch,
+  nextGoblin,
+  resolveGoblinEncounter,
+  torchEvents,
+  type RuleOptions,
+  type TorchMove,
+} from './events'
 export { addMinion, changeMinionHealth, isLairOpen, minionsInPlay } from './minions'
 export {
   activeTorchLayout,

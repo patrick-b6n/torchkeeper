@@ -7,7 +7,7 @@ import { m } from '@/paraglide/messages'
 import { undo, useCanUndo, useGameStore, useUndoHistory } from '@/store/game'
 import { useUiStore } from '@/store/ui'
 
-/** Undoes the last action. Always shown on the game screen; disabled when there is nothing to undo. */
+/** Undoes the last action. Always in the header on the game screen; disabled when there is nothing to undo. */
 export function UndoButton({ className }: { className?: string }) {
   const canUndo = useCanUndo()
   const steps = useUndoHistory((s) => s.pastStates.length)
@@ -33,6 +33,34 @@ export function UndoButton({ className }: { className?: string }) {
   )
 }
 
+/** The "Start a new game?" confirmation. Confirming drops the game and its undo history and opens setup. */
+export function NewGameDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const clearGame = useGameStore((s) => s.clearGame)
+  const setView = useUiStore((s) => s.setView)
+
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={m.game_new_confirm_title()}
+      confirmLabel={m.game_new_confirm_action()}
+      tone="destructive"
+      onConfirm={() => {
+        clearGame()
+        setView('setup')
+      }}
+    >
+      {m.game_new_confirm_body()}
+    </ConfirmDialog>
+  )
+}
+
 /** "New game": asks first, then drops the game and its undo history and goes to setup. */
 export function NewGameButton({
   className,
@@ -42,37 +70,13 @@ export function NewGameButton({
   variant?: 'outline' | 'wood'
 }) {
   const [open, setOpen] = useState(false)
-  const clearGame = useGameStore((s) => s.clearGame)
-  const setView = useUiStore((s) => s.setView)
 
   return (
     <>
       <Button variant={variant} className={className} onClick={() => setOpen(true)}>
         {m.game_new()}
       </Button>
-      <ConfirmDialog
-        open={open}
-        onOpenChange={setOpen}
-        title={m.game_new_confirm_title()}
-        confirmLabel={m.game_new_confirm_action()}
-        tone="destructive"
-        onConfirm={() => {
-          clearGame()
-          setView('setup')
-        }}
-      >
-        {m.game_new_confirm_body()}
-      </ConfirmDialog>
+      <NewGameDialog open={open} onOpenChange={setOpen} />
     </>
-  )
-}
-
-/** The bar at the top of the game screen. Stays in view while the screen scrolls. */
-export function GameControls() {
-  return (
-    <div className="sticky top-0 z-20 flex flex-wrap items-center justify-end gap-2 border-b-2 border-wood-900 bg-stone-950/85 p-2 backdrop-blur-sm">
-      <NewGameButton />
-      <UndoButton className="min-w-36" />
-    </div>
   )
 }

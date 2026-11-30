@@ -54,7 +54,8 @@ describe('game screen', () => {
     startGame()
     act(() => useGameStore.getState().apply((g) => changeHeroHealth(g, 0, -1)))
 
-    await user.click(screen.getByRole('button', { name: 'New game' }))
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(screen.getByRole('menuitem', { name: 'New game' }))
     expect(screen.getByRole('alertdialog', { name: 'Start a new game?' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
 
@@ -69,7 +70,8 @@ describe('game screen', () => {
     startGame()
     act(() => useGameStore.getState().apply((g) => changeHeroHealth(g, 0, -1)))
 
-    await user.click(screen.getByRole('button', { name: 'New game' }))
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(screen.getByRole('menuitem', { name: 'New game' }))
     await user.click(screen.getByRole('button', { name: 'Delete and start over' }))
 
     expect(useGameStore.getState().game).toBeNull()

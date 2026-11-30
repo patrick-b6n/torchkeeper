@@ -74,7 +74,7 @@ describe('setup screen', () => {
     expect(game.boss).toBeNull()
     expect(game.alerts).toEqual([])
 
-    expect(screen.getByRole('button', { name: 'Game' })).toHaveAttribute('aria-current', 'page')
+    expect(useUiStore.getState().view).toBe('game')
     expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled()
     // The draft is cleared once the game is running.
     expect(useSetupStore.getState().seats[0]?.choice).toBeNull()
@@ -125,7 +125,7 @@ describe('setup screen', () => {
     })
     expect(game.heroes.every((h) => h.health === h.maxHealth && h.focus === h.maxFocus)).toBe(true)
     expect(game.lairFilled).toBe(0)
-    expect(screen.getByRole('button', { name: 'Game' })).toHaveAttribute('aria-current', 'page')
+    expect(useUiStore.getState().view).toBe('game')
   })
 
   it('keeps hidden seats when the hero count shrinks and drops repeats when it grows', async () => {
@@ -162,9 +162,10 @@ describe('setup screen', () => {
     expect(screen.queryByRole('button', { name: 'Start game' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByRole('button', { name: 'Game' })).toHaveAttribute('aria-current', 'page')
+    expect(useUiStore.getState().view).toBe('game')
 
-    await user.click(screen.getByRole('button', { name: 'Setup' }))
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'Setup' }))
     await user.click(screen.getByRole('button', { name: 'New game' }))
     await user.click(screen.getByRole('button', { name: 'Delete and start over' }))
     expect(useGameStore.getState().game).toBeNull()

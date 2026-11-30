@@ -85,14 +85,20 @@ export interface BossState {
   readonly lastDamaged: number | null
 }
 
-export type GameAlertKind = 'goblin' | 'enemy'
+/**
+ * - `goblin`: Goblin Encounter space.
+ * - `enemy`: Enemy Action space.
+ * - `torchDie`: the boss's torch-die ability (Act 2, before the torch moves).
+ * - `defeat`: the game was just lost; `Game.defeatCause` says why.
+ */
+export type GameAlertKind = 'goblin' | 'enemy' | 'torchDie' | 'defeat'
 
 /** An event card that must be dismissed (#10). Queued in the order the torch hit the spaces. */
 export interface GameAlert {
   /** Unique within the game (from `Game.seq`). */
   readonly id: number
   readonly kind: GameAlertKind
-  /** Torch space (play order index) that fired it. */
+  /** Torch space (play order index) that fired it, or where the torch stood. */
   readonly space: number
 }
 

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { useUiStore } from '@/store/ui'
@@ -15,16 +15,27 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Setup' })).toBeInTheDocument()
   })
 
+  it('has a one-row header: the title and the menu, Undo only on the game screen', () => {
+    render(<App />)
+    const header = screen.getByRole('banner')
+    expect(header).toHaveClass('h-16')
+    expect(within(header).getByRole('heading', { level: 1, name: 'Torchkeeper' })).toBeVisible()
+    expect(within(header).getByRole('button', { name: 'Menu' })).toHaveClass('min-h-tap')
+    expect(within(header).queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
+  })
+
   it('switches screens by state', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: 'Torch editor' }))
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'Torch editor' }))
 
     expect(screen.getByRole('heading', { level: 2, name: 'Torch editor' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Torch editor' })).toHaveAttribute(
-      'aria-current',
-      'page',
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(screen.getByRole('menuitemradio', { name: 'Torch editor' })).toHaveAttribute(
+      'aria-checked',
+      'true',
     )
   })
 
@@ -32,7 +43,8 @@ describe('App shell', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: 'Styleguide' }))
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'Styleguide' }))
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Styleguide' })).toBeInTheDocument()
     expect(screen.getByText('Enemy Action')).toBeInTheDocument()

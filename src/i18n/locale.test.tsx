@@ -45,12 +45,18 @@ describe('changeLocale', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'Settings' }))
     await user.click(screen.getByRole('button', { name: 'Deutsch' }))
 
     expect(screen.getByRole('heading', { level: 2, name: 'Einstellungen' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Vorbereitung' })).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Bildschirme' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Menü' }))
+    expect(screen.getByRole('menuitemradio', { name: 'Vorbereitung' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitemradio', { name: 'Einstellungen' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    await user.keyboard('{Escape}')
     expect(screen.getByText('Kommt bald.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Deutsch' })).toHaveAttribute('aria-pressed', 'true')
 
