@@ -8,13 +8,18 @@ const LANGUAGE_NAMES: Record<Locale, () => string> = {
   de: m.language_de,
 }
 
-/** Language choice. A first version for #3; Settings (#15) builds on it. */
-export function LanguageSwitcher() {
+/**
+ * Language choice (#3), on the Settings screen. `hideLegend` keeps the legend for screen
+ * readers only, where a panel banner already shows the same title.
+ */
+export function LanguageSwitcher({ hideLegend = false }: { hideLegend?: boolean }) {
   const current = useLocale()
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 font-medium">{m.settings_language()}</legend>
+      <legend className={hideLegend ? 'sr-only' : 'mb-2 font-medium'}>
+        {m.settings_language()}
+      </legend>
       <div className="flex flex-wrap gap-2">
         {locales.map((locale) => (
           <Button

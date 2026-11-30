@@ -57,7 +57,7 @@ describe('changeLocale', () => {
       'true',
     )
     await user.keyboard('{Escape}')
-    expect(screen.getByText('Kommt bald.')).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Bildschirm wach halten' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Deutsch' })).toHaveAttribute('aria-pressed', 'true')
 
     await user.click(screen.getByRole('button', { name: 'English' }))

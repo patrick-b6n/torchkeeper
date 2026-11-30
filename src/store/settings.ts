@@ -9,17 +9,20 @@ export interface Settings {
   readonly sound: boolean
   /** Vibrate when an event alert appears, where the device supports it. */
   readonly vibration: boolean
+  /** Hold a Screen Wake Lock while a game is running (#15). On by default. */
+  readonly keepAwake: boolean
 }
 
-export const DEFAULT_SETTINGS: Settings = { sound: false, vibration: true }
+export const DEFAULT_SETTINGS: Settings = { sound: false, vibration: true, keepAwake: true }
 
 interface SettingsState extends Settings {
   set: (patch: Partial<Settings>) => void
 }
 
 /**
- * The user's settings. #10 reads sound and vibration for the event alerts; the settings
- * screen with the toggles comes with #15.
+ * The user's settings, changed on the Settings screen (#15). Saved on their own key, so
+ * they are not part of a game or its undo history. Settings saved before a new one was
+ * added load fine: persist merges the saved values over the defaults.
  */
 export const useSettingsStore = create<SettingsState>()(
   persist(
@@ -31,7 +34,7 @@ export const useSettingsStore = create<SettingsState>()(
       name: SETTINGS_STORAGE_KEY,
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ sound, vibration }): Settings => ({ sound, vibration }),
+      partialize: ({ sound, vibration, keepAwake }): Settings => ({ sound, vibration, keepAwake }),
     },
   ),
 )

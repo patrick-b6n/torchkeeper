@@ -1,12 +1,12 @@
 import type { Settings } from '@/store/settings'
 
 /** Short-long-short: noticeable on a table, not alarming. */
-const VIBRATION_PATTERN = [80, 60, 160]
+export const VIBRATION_PATTERN = [80, 60, 160]
 
 let audio: AudioContext | null = null
 
 /** A low two-note chime made with Web Audio, so no sound file has to be shipped. */
-function chime(): void {
+export function chime(): void {
   const Context = globalThis.AudioContext
   if (!Context) return
   audio ??= new Context()
@@ -43,4 +43,9 @@ export function alertFeedback(settings: Pick<Settings, 'sound' | 'vibration'>): 
   } catch {
     // Feedback is a nice-to-have; never let it break the game.
   }
+}
+
+/** Whether this browser can vibrate at all (most desktop and iOS browsers can't). */
+export function canVibrate(): boolean {
+  return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
 }

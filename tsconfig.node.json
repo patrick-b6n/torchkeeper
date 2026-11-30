@@ -25,6 +25,7 @@
     "playwright.config.ts",
     "e2e",
     "scripts",
-    "project.inlang/paraglide.config.ts"
+    "project.inlang/paraglide.config.ts",
+    "pwa-assets.config.ts"
   ]
 }
