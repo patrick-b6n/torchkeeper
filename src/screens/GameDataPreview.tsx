@@ -46,7 +46,7 @@ export function GameDataPreview() {
               <span className="font-banner text-xl font-bold uppercase">
                 <Name name={hero.name} />
               </span>
-              <span className="text-parchment-200 text-sm">
+              <span className="text-sm text-parchment-300">
                 <Name name={hero.title} />
               </span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -191,7 +191,7 @@ function TorchCell({ space }: { space: TorchSpace }) {
       style={{ gridRow: space.row + 1, gridColumn: space.column + 1 }}
       aria-label={[`${space.index}: ${SPACE_LABEL[space.type]()}`, ...starts].join(', ')}
     >
-      <span className="text-parchment-200 absolute top-0.5 left-1 text-xs" aria-hidden>
+      <span className="absolute top-0.5 left-1 text-xs text-parchment-300" aria-hidden>
         {space.index}
       </span>
       {space.type === 'goblin' && <GoblinIcon className="size-1/2" />}
@@ -213,7 +213,7 @@ function Group({ title, count, children }: { title: string; count: number; child
   return (
     <section className="flex flex-col gap-2">
       <h4 className="text-xl font-bold text-torch-300">
-        {title} <span className="text-parchment-200 font-banner">({count})</span>
+        {title} <span className="font-banner text-parchment-300">({count})</span>
       </h4>
       {children}
     </section>

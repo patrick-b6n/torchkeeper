@@ -68,7 +68,16 @@
   "counter_rounds": "Rounds",
   "alert_dismiss": "Got it",
   "game_undo": "Undo",
-  "game_undo_steps": "{count} steps to undo",
+  "game_undo_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 step to undo",
+        "countPlural=*": "{count} steps to undo"
+      }
+    }
+  ],
   "game_new": "New game",
   "game_new_confirm_title": "Start a new game?",
   "game_new_confirm_body": "The current game and its undo history will be deleted. This cannot be undone.",
@@ -76,10 +85,7 @@
   "game_none": "No game is running.",
   "confirm_cancel": "Cancel",
   "dev_sandbox_title": "Store sandbox",
-  "dev_sandbox_intro": "Development only. Raw minion controls until the minion panel exists (#11).",
-  "dev_sandbox_summary": "Lair {lair}/{slots} · minions killed {kills} · undo steps {steps}",
-  "dev_sandbox_killed": "Killed",
-  "dev_sandbox_add_minion": "Minion appears: {name}",
+  "dev_sandbox_intro": "Development only. A stand-in for Enter the Lair until the boss panel exists (#13).",
   "dev_sandbox_state": "Game state (JSON)",
   "styleguide_open_confirm": "Show confirmation",
   "setup_hero_count": "How many heroes?",
@@ -172,7 +178,16 @@
   "torch_title": "Torch",
   "torch_track_label": "Torch track, {act}",
   "torch_steps_left": "to the skull",
-  "torch_steps_left_sr": "{count} steps to the skull",
+  "torch_steps_left_sr": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 step to the skull",
+        "countPlural=*": "{count} steps to the skull"
+      }
+    }
+  ],
   "torch_end_turn": "End turn",
   "torch_explore": "Explore",
   "torch_die": "Torch die",
@@ -189,7 +204,16 @@
   "torch_space_here": "the torch is here",
   "torch_space_burnt": "passed",
   "torch_space_unused": "not used with {count} heroes",
-  "torch_announce": "Torch: {count} steps to the skull.",
+  "torch_announce": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Torch: 1 step to the skull.",
+        "countPlural=*": "Torch: {count} steps to the skull."
+      }
+    }
+  ],
   "torch_game_over": "The game is over. Undo if it was a mistake.",
   "alert_goblin_title": "Goblin Encounter",
   "alert_goblin_body": "Goblin {slot}, {name}, comes into play.",
@@ -213,5 +237,35 @@
   "alert_queue": "Event {index} of {count}",
   "alert_space": "Torch space {number}",
   "alert_announce": "New event: {titles}",
-  "dev_sandbox_act2": "Act 2 with {boss} (dev)"
+  "dev_sandbox_act2": "Act 2 with {boss} (dev)",
+  "enemy_area_label": "Enemies",
+  "minion_title": "Minions",
+  "minion_appears": "Minion appears",
+  "minion_none": "No minions in play.",
+  "minion_kill_rule": "At 0 Health a minion is defeated: torch +6 and one Lair heart slot.",
+  "minion_position": "{position}. from the left",
+  "minion_action": "Enemy action",
+  "minion_custom_action": "Use the enemy action on its card.",
+  "minion_custom_label": "Custom minion",
+  "minion_defeated": "Defeated",
+  "minion_defeated_hint": "Its kill moved the torch and filled a Lair heart slot.",
+  "minion_remove": "Remove card",
+  "minion_remove_label": "Remove {name} from the table",
+  "minion_announce_appears": "{name} appears.",
+  "minion_announce_health": "{name}: Health {value} of {max}.",
+  "minion_announce_killed": "{name} defeated. Torch +{steps}. Lair {filled} of {slots}.",
+  "minion_announce_removed": "{name} removed from the table.",
+  "minion_pick_title": "Which minion appears?",
+  "minion_in_play": "In play",
+  "minion_custom_open": "Not in the list? Custom minion",
+  "minion_custom_title": "Custom minion",
+  "minion_custom_name": "Name",
+  "minion_custom_add": "Minion appears",
+  "minion_custom_name_required": "Enter a name first.",
+  "lair_title": "Lair",
+  "lair_progress": "{filled} of {slots} heart slots filled",
+  "lair_hint": "One heart slot per hero. Each defeated minion fills one.",
+  "lair_enter": "Enter the Lair",
+  "lair_ready": "Every heart slot is filled: the heroes may enter the Lair.",
+  "lair_locked": "Fill every heart slot to enter the Lair."
 }

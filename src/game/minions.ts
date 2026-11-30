@@ -4,19 +4,43 @@ import { activeTorchLayout, raiseTorch } from './torch'
 import type { CustomMinion, Game, MinionState } from './types'
 import { clamp } from './util'
 
-/** "Minion appears" (#11): a base minion by id, or a custom one. It joins at the right end. */
+/** Name length cap for a custom minion, so it still fits on a minion card. */
+export const CUSTOM_MINION_NAME_MAX_LENGTH = 24
+
+/** A custom minion needs a name and at least 1 Health; Defense and Speed may be 0. */
+export function isValidCustomMinion(custom: CustomMinion): boolean {
+  return (
+    custom.name.trim().length > 0 &&
+    Number.isInteger(custom.health) &&
+    custom.health >= 1 &&
+    Number.isInteger(custom.defense) &&
+    custom.defense >= 0 &&
+    Number.isInteger(custom.speed) &&
+    custom.speed >= 0
+  )
+}
+
+/**
+ * "Minion appears" (#11): a base minion by id, or a custom one. It joins at the right end,
+ * so `game.minions` stays in order of appearance. An invalid custom minion changes nothing.
+ */
 export function addMinion(
   game: Game,
   minion: { minionId: string } | { custom: CustomMinion },
 ): Game {
   let state: MinionState
   if ('custom' in minion) {
+    if (!isValidCustomMinion(minion.custom)) return game
+    const custom = {
+      ...minion.custom,
+      name: minion.custom.name.trim().slice(0, CUSTOM_MINION_NAME_MAX_LENGTH),
+    }
     state = {
       uid: game.seq,
       minionId: null,
-      custom: minion.custom,
-      health: minion.custom.health,
-      maxHealth: minion.custom.health,
+      custom,
+      health: custom.health,
+      maxHealth: custom.health,
       killed: false,
     }
   } else {
@@ -62,6 +86,15 @@ export function changeMinionHealth(
   if (health === minion.health) return game
   if (health === 0) return killMinion(game, uid, layout)
   return { ...game, minions: game.minions.map((m) => (m.uid === uid ? { ...m, health } : m)) }
+}
+
+/**
+ * Takes a defeated minion's card off the table (#11). Only killed minions can be removed:
+ * the kill and its side effects stay, and `stats.minionsKilled` still counts it.
+ */
+export function removeMinion(game: Game, uid: number): Game {
+  if (!game.minions.some((m) => m.uid === uid && m.killed)) return game
+  return { ...game, minions: game.minions.filter((m) => m.uid !== uid) }
 }
 
 /** Minions still on the board, left to right. */

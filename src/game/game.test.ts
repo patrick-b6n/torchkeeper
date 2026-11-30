@@ -1,4 +1,4 @@
-import { heroById, MINION_KILL_TORCH, minionById, TORCH_LAYOUTS } from '@/data'
+import { heroById, lairHeartSlots, MINION_KILL_TORCH, minionById, TORCH_LAYOUTS } from '@/data'
 
 import {
   addMinion,
@@ -13,8 +13,12 @@ import {
   isLairOpen,
   isUnconscious,
   migrateGame,
+  isValidCustomMinion,
   minionsInPlay,
   nudgeTorch,
+  removeMinion,
+  startSpace,
+  activeTorchLayout,
   raiseTorch,
   restHero,
   skullSpace,
@@ -247,6 +251,91 @@ describe('minions', () => {
     expect(game.lairFilled).toBe(2)
     expect(isLairOpen(game)).toBe(true)
     expect(game.stats.minionsKilled).toBe(3)
+  })
+})
+
+describe('minion kills (#11)', () => {
+  const rat = { name: 'Rat', health: 1, defense: 1, speed: 1 }
+  const setups: [number, GameSetup][] = [
+    [2, TWO],
+    [3, { seats: FOUR.seats.slice(0, 3) }],
+    [4, FOUR],
+  ]
+
+  it.each(setups)('fill every Lair slot with %i heroes, then stop', (heroes, setup) => {
+    let game = { ...createGame(setup, OPTS), torch: 20 }
+    for (let uid = 0; uid < heroes + 1; uid++) {
+      expect(isLairOpen(game)).toBe(uid >= heroes)
+      game = changeMinionHealth(addMinion(game, { custom: rat }), uid, -1)
+    }
+    expect(lairHeartSlots(game.heroCount)).toBe(heroes)
+    expect(game.lairFilled).toBe(heroes)
+    expect(game.stats.minionsKilled).toBe(heroes + 1)
+    expect(isLairOpen(game)).toBe(true)
+  })
+
+  it.each(setups)('a kill near the start space stops there (%i heroes)', (_, setup) => {
+    const start = startSpace(activeTorchLayout(1), createGame(setup, OPTS).heroCount)
+    let game = { ...createGame(setup, OPTS), torch: start + 2 }
+    game = changeMinionHealth(addMinion(game, { custom: rat }), 0, -1)
+    expect(game.torch).toBe(start)
+    expect(game.lairFilled).toBe(1)
+    // Already on the start space: the kill still fills a slot and counts.
+    game = changeMinionHealth(addMinion(game, { custom: rat }), 1, -1)
+    expect(game.torch).toBe(start)
+    expect(game.lairFilled).toBe(2)
+  })
+
+  it('moving the torch back fires no events, even across event spaces', () => {
+    let game = { ...createGame(FOUR, OPTS), torch: 18 }
+    game = changeMinionHealth(addMinion(game, { custom: rat }), 0, -1)
+    expect(game.torch).toBe(12)
+    expect(game.alerts).toEqual([])
+    expect(game.status).toBe('playing')
+  })
+
+  it('keeps the order of appearance with defeated minions in place', () => {
+    let game = createGame(TWO, OPTS)
+    for (const id of ['ogre', 'ooze', 'troll']) game = addMinion(game, { minionId: id })
+    game = changeMinionHealth(
+      { ...game, minions: game.minions.map((m) => ({ ...m, health: 1 })) },
+      1,
+      -1,
+    )
+    expect(game.minions.map((m) => [m.minionId, m.killed])).toEqual([
+      ['ogre', false],
+      ['ooze', true],
+      ['troll', false],
+    ])
+    expect(minionsInPlay(game).map((m) => m.minionId)).toEqual(['ogre', 'troll'])
+  })
+
+  it('removes only defeated minions and keeps the kill counted', () => {
+    let game = addMinion(addMinion(createGame(TWO, OPTS), { custom: rat }), { minionId: 'ogre' })
+    expect(removeMinion(game, 1)).toBe(game)
+    expect(removeMinion(game, 99)).toBe(game)
+    game = changeMinionHealth(game, 0, -1)
+    const removed = removeMinion(game, 0)
+    expect(removed.minions.map((m) => m.uid)).toEqual([1])
+    expect(removed.stats.minionsKilled).toBe(1)
+    expect(removed.lairFilled).toBe(1)
+  })
+
+  it('checks and trims custom minions', () => {
+    const base = createGame(TWO, OPTS)
+    expect(isValidCustomMinion(rat)).toBe(true)
+    expect(isValidCustomMinion({ ...rat, name: '  ' })).toBe(false)
+    expect(isValidCustomMinion({ ...rat, health: 0 })).toBe(false)
+    expect(isValidCustomMinion({ ...rat, defense: 0, speed: 0 })).toBe(true)
+    expect(addMinion(base, { custom: { ...rat, name: '' } })).toBe(base)
+    const long = addMinion(base, { custom: { ...rat, name: `  ${'x'.repeat(30)} ` } })
+    expect(long.minions[0]!.custom!.name).toBe('x'.repeat(24))
+  })
+
+  it('throws for an unknown minion id', () => {
+    expect(() => addMinion(createGame(TWO, OPTS), { minionId: 'nope' })).toThrow(
+      'Unknown minion: nope',
+    )
   })
 })
 

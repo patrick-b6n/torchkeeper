@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 
+import { EnemyArea } from '@/components/enemies/EnemyArea'
 import { HeroArea } from '@/components/hero/HeroArea'
 import { Panel } from '@/components/theme/Panel'
 import { EventAlerts } from '@/components/torch/EventAlerts'
@@ -11,7 +12,7 @@ import { useUiStore } from '@/store/ui'
 
 import { SCREEN_LABELS } from './screens'
 
-// Dev-only minion buttons until the minion panel lands (#11).
+// Dev-only stand-in for Enter the Lair until the boss panel lands (#13).
 const StoreSandbox = import.meta.env.DEV ? lazy(() => import('./dev/StoreSandbox')) : null
 
 /**
@@ -53,6 +54,7 @@ export function GameScreen() {
         <TorchPanel game={game} />
       </div>
       <HeroArea game={game} />
+      <EnemyArea game={game} />
       {StoreSandbox && (
         <Suspense fallback={null}>
           <StoreSandbox />

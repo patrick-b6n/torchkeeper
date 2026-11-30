@@ -35,7 +35,7 @@ describe('game screen', () => {
 
     act(() => useGameStore.getState().apply((g) => changeHeroHealth(g, 0, -1)))
     expect(undo).toBeEnabled()
-    expect(undo).toHaveAccessibleDescription('1 steps to undo')
+    expect(undo).toHaveAccessibleDescription('1 step to undo')
 
     await user.click(undo)
     expect(useGameStore.getState().game?.heroes[0]?.health).toBe(8)

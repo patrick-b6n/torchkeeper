@@ -68,7 +68,16 @@
   "counter_rounds": "Runden",
   "alert_dismiss": "Verstanden",
   "game_undo": "Rückgängig",
-  "game_undo_steps": "{count} Schritte rückgängig machbar",
+  "game_undo_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Schritt rückgängig machbar",
+        "countPlural=*": "{count} Schritte rückgängig machbar"
+      }
+    }
+  ],
   "game_new": "Neues Spiel",
   "game_new_confirm_title": "Neues Spiel beginnen?",
   "game_new_confirm_body": "Das laufende Spiel und sein Rückgängig-Verlauf werden gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -76,10 +85,7 @@
   "game_none": "Es läuft kein Spiel.",
   "confirm_cancel": "Abbrechen",
   "dev_sandbox_title": "Store-Sandkasten",
-  "dev_sandbox_intro": "Nur in der Entwicklung. Rohe Bedienelemente für Schergen, bis es deren echten Bereich gibt (#11).",
-  "dev_sandbox_summary": "Hort {lair}/{slots} · Schergen besiegt {kills} · Rückgängig-Schritte {steps}",
-  "dev_sandbox_killed": "Besiegt",
-  "dev_sandbox_add_minion": "Scherge erscheint: {name}",
+  "dev_sandbox_intro": "Nur in der Entwicklung. Ersatz für „Den Hort betreten“, bis es den Boss-Bereich gibt (#13).",
   "dev_sandbox_state": "Spielzustand (JSON)",
   "styleguide_open_confirm": "Rückfrage zeigen",
   "setup_hero_count": "Wie viele Helden?",
@@ -172,7 +178,16 @@
   "torch_title": "Fackel",
   "torch_track_label": "Fackelleiste, {act}",
   "torch_steps_left": "bis zum Totenkopf",
-  "torch_steps_left_sr": "Noch {count} Schritte bis zum Totenkopf",
+  "torch_steps_left_sr": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Noch 1 Schritt bis zum Totenkopf",
+        "countPlural=*": "Noch {count} Schritte bis zum Totenkopf"
+      }
+    }
+  ],
   "torch_end_turn": "Zug beenden",
   "torch_explore": "Erkunden",
   "torch_die": "Fackelwürfel",
@@ -189,7 +204,16 @@
   "torch_space_here": "hier ist die Fackel",
   "torch_space_burnt": "überschritten",
   "torch_space_unused": "bei {count} Helden nicht im Spiel",
-  "torch_announce": "Fackel: noch {count} Schritte bis zum Totenkopf.",
+  "torch_announce": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Fackel: noch 1 Schritt bis zum Totenkopf.",
+        "countPlural=*": "Fackel: noch {count} Schritte bis zum Totenkopf."
+      }
+    }
+  ],
   "torch_game_over": "Das Spiel ist vorbei. Rückgängig, falls es ein Versehen war.",
   "alert_goblin_title": "Goblin-Begegnung",
   "alert_goblin_body": "Goblin {slot}, {name}, kommt ins Spiel.",
@@ -213,5 +237,35 @@
   "alert_queue": "Ereignis {index} von {count}",
   "alert_space": "Fackelfeld {number}",
   "alert_announce": "Neues Ereignis: {titles}",
-  "dev_sandbox_act2": "Akt 2 mit {boss} (Dev)"
+  "dev_sandbox_act2": "Akt 2 mit {boss} (Dev)",
+  "enemy_area_label": "Gegner",
+  "minion_title": "Schergen",
+  "minion_appears": "Scherge erscheint",
+  "minion_none": "Keine Schergen im Spiel.",
+  "minion_kill_rule": "Bei 0 Leben ist ein Scherge besiegt: Fackel +6 und ein Herzfeld im Hort.",
+  "minion_position": "{position}. von links",
+  "minion_action": "Gegneraktion",
+  "minion_custom_action": "Gegneraktion von seiner Karte.",
+  "minion_custom_label": "Eigener Scherge",
+  "minion_defeated": "Besiegt",
+  "minion_defeated_hint": "Der Sieg hat die Fackel versetzt und ein Herzfeld im Hort gefüllt.",
+  "minion_remove": "Karte entfernen",
+  "minion_remove_label": "{name} vom Tisch nehmen",
+  "minion_announce_appears": "{name} erscheint.",
+  "minion_announce_health": "{name}: Leben {value} von {max}.",
+  "minion_announce_killed": "{name} besiegt. Fackel +{steps}. Hort {filled} von {slots}.",
+  "minion_announce_removed": "{name} vom Tisch genommen.",
+  "minion_pick_title": "Welcher Scherge erscheint?",
+  "minion_in_play": "Im Spiel",
+  "minion_custom_open": "Nicht in der Liste? Eigener Scherge",
+  "minion_custom_title": "Eigener Scherge",
+  "minion_custom_name": "Name",
+  "minion_custom_add": "Scherge erscheint",
+  "minion_custom_name_required": "Bitte zuerst einen Namen eingeben.",
+  "lair_title": "Hort",
+  "lair_progress": "{filled} von {slots} Herzfeldern gefüllt",
+  "lair_hint": "Ein Herzfeld pro Held. Jeder besiegte Scherge füllt eines.",
+  "lair_enter": "Den Hort betreten",
+  "lair_ready": "Alle Herzfelder sind gefüllt: Die Helden dürfen den Hort betreten.",
+  "lair_locked": "Fülle alle Herzfelder, um den Hort zu betreten."
 }

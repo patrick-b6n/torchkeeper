@@ -63,7 +63,7 @@ next to it (`torchkeeper.game.history`). Change the game only through
 of an action into the same rule function. `applyQuietly` changes without an undo step (for
 acknowledgements such as dismissing an alert). Bump `GAME_SCHEMA_VERSION` and extend
 `migrateGame` when the saved shape changes. In `pnpm dev`, the Game screen shows a store
-sandbox with torch and minion controls until their real panels exist.
+sandbox with an "Act 2" stand-in for Enter the Lair and a JSON dump, until #13 replaces it.
 
 ### New game setup
 
@@ -96,6 +96,21 @@ that slot type, each card once per game (held cards are disabled with the holder
 a free-text custom item. Discard, Replace and Switch hands are one undo step each. Legendary set
 badges ("Bear 2/4 · Melee attacks +1.") are reminders only; no stat changes. Rules live in
 `src/game/equipment.ts` (`equipItem`, `discardItem`, `swapHands`, `findCard`, `legendarySets`).
+
+### Minions and the Lair
+
+`src/components/enemies/` holds the enemy areas below the heroes (stacked on a phone, two
+columns from `lg`). **Minion appears** opens a picker with the 8 base minions (sorted by name in
+the current language; types already in play are marked "In play" but can still be picked) and
+a custom minion form (name, Health, Defense, Speed). Minions are listed left to right in order
+of appearance, numbered as the Enemy Action alert activates them. Each card has a Health
+counter (±1 only), Defense, Speed and the enemy action. **At 0 Health the minion is killed in
+one undo step**: torch +6 (clamped to the start space, no events), one Lair heart slot filled,
+the kill counted. The card stays in place as "Defeated" (its counter's space kept, so nothing
+moves under a finger) until **Remove card**, which is its own undo step and keeps the kill.
+The Lair panel shows one heart slot per hero; **Enter the Lair** is enabled and highlighted
+once all are filled (#13 gives it its action). Rules: `addMinion`, `changeMinionHealth`,
+`removeMinion`, `isValidCustomMinion`, `isLairOpen` in `src/game/minions.ts`.
 
 ### Base path
 

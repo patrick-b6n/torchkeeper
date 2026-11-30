@@ -37,7 +37,15 @@ export {
   type RuleOptions,
   type TorchMove,
 } from './events'
-export { addMinion, changeMinionHealth, isLairOpen, minionsInPlay } from './minions'
+export {
+  addMinion,
+  changeMinionHealth,
+  CUSTOM_MINION_NAME_MAX_LENGTH,
+  isLairOpen,
+  isValidCustomMinion,
+  minionsInPlay,
+  removeMinion,
+} from './minions'
 export {
   activeTorchLayout,
   nudgeTorch,
