@@ -2,6 +2,8 @@
 
 Torchkeeper is a client-only companion web app for the board game **Tiny Epic Dungeons**. It runs on one shared device at the table, with tablet landscape as the main layout and phone portrait fully supported.
 
+**Live:** https://patrick-b6n.github.io/torchkeeper/ (installable as an app and works offline)
+
 > **Disclaimer:** Torchkeeper is fan-made and **not affiliated with Gamelyn Games**. Tiny Epic Dungeons is a trademark of Gamelyn Games. This project uses no official artwork, scans or icons.
 
 ## Stack
@@ -168,3 +170,7 @@ VITE_BASE=/torchkeeper/ pnpm build
 ```
 
 In PowerShell: `$env:VITE_BASE='/torchkeeper/'; pnpm build`. You can also put `VITE_BASE` in a `.env.local` file (see `.env.example`).
+
+### Deployment
+
+Every push to `main` runs `.github/workflows/deploy.yml`: install, lint, format check, unit tests, build with `VITE_BASE=/torchkeeper/`, then deploy to GitHub Pages (source: GitHub Actions). The Playwright tests are not part of CI; run them locally.
