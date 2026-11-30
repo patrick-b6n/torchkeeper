@@ -51,7 +51,7 @@ function rateOf(wins: number, played: number): string {
 function Totals({ games }: { games: readonly FinishedGame[] }) {
   const totals = historyTotals(games)
   return (
-    <Panel title={m.history_totals_title()} titleTone="ochre" className="w-full">
+    <Panel title={<h3>{m.history_totals_title()}</h3>} titleTone="ochre" className="w-full">
       <dl className="grid grid-cols-2 gap-2 lg:grid-cols-3">
         <Total label={m.history_played()}>{totals.played}</Total>
         <Total label={m.history_win_rate()}>{rateOf(totals.wins, totals.played)}</Total>
@@ -144,7 +144,7 @@ export function HistoryScreen() {
           {SCREEN_LABELS.history()}
         </h2>
         {games.length > 0 && <Totals games={games} />}
-        <Panel title={m.history_games_title()} className="w-full">
+        <Panel title={<h3>{m.history_games_title()}</h3>} className="w-full">
           {games.length === 0 ? (
             <p className="text-ink">{m.history_empty()}</p>
           ) : (

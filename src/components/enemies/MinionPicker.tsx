@@ -1,6 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type Ref } from 'react'
 
 import { DefenseIcon, HeartIcon, SpeedIcon } from '@/components/icons/icons'
 import { TextField } from '@/components/setup/TextField'
@@ -36,12 +36,18 @@ const CUSTOM_DEFAULT: CustomMinion = { name: '', health: 6, defense: 4, speed: 3
  * step and closes the dialog. Types already in play are marked but can still be picked:
  * the app tracks the table, it doesn't referee it.
  */
-export function MinionPicker({ game }: { game: Game }) {
+export function MinionPicker({
+  game,
+  triggerRef,
+}: {
+  game: Game
+  triggerRef?: Ref<HTMLButtonElement>
+}) {
   const [open, setOpen] = useState(false)
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <Button size="lg" className="px-5">
+        <Button ref={triggerRef} size="lg" className="px-5">
           <span aria-hidden="true" className="text-2xl leading-none">
             +
           </span>

@@ -29,11 +29,11 @@ describe('App shell', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'Menu' }))
-    await user.click(screen.getByRole('menuitemradio', { name: 'Torch editor' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'History' }))
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Torch editor' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'History' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Menu' }))
-    expect(screen.getByRole('menuitemradio', { name: 'Torch editor' })).toHaveAttribute(
+    expect(screen.getByRole('menuitemradio', { name: 'History' })).toHaveAttribute(
       'aria-checked',
       'true',
     )

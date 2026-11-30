@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
 import { HeartIcon, SkullIcon } from '@/components/icons/icons'
 import { ArtSlot } from '@/components/theme/ArtSlot'
@@ -28,12 +28,23 @@ const step = (next: number, current: number): 1 | -1 => (next > current ? 1 : -1
  * "Defeated" with the counter's space kept, so nothing moves under a finger; its card can
  * then be removed.
  */
-function MinionCard({ minion, position }: { minion: MinionState; position: number | null }) {
+function MinionCard({
+  minion,
+  position,
+  onRemoved,
+}: {
+  minion: MinionState
+  position: number | null
+  /** Called after "Remove card", which takes its own button away: move the focus on. */
+  onRemoved: () => void
+}) {
   const apply = useGameStore((s) => s.apply)
   const view = minionView(minion)
   const titleId = useId()
   const stateId = useId()
   const hintId = useId()
+  // The killing −1 disappears with the counter: hand the focus to "Remove card" (#18).
+  const focusRemove = useRef(false)
 
   return (
     <Panel
@@ -96,7 +107,16 @@ function MinionCard({ minion, position }: { minion: MinionState; position: numbe
                 variant="wood"
                 className="ml-auto shrink-0 px-3"
                 aria-label={m.minion_remove_label({ name: view.name })}
-                onClick={() => apply((g) => removeMinion(g, minion.uid))}
+                ref={(el) => {
+                  if (el && focusRemove.current) {
+                    focusRemove.current = false
+                    el.focus()
+                  }
+                }}
+                onClick={() => {
+                  apply((g) => removeMinion(g, minion.uid))
+                  onRemoved()
+                }}
               >
                 {m.minion_remove()}
               </Button>
@@ -113,9 +133,10 @@ function MinionCard({ minion, position }: { minion: MinionState; position: numbe
             value={minion.health}
             max={minion.maxHealth}
             live={false}
-            onChange={(v) =>
+            onChange={(v) => {
+              focusRemove.current = v === 0
               apply((g) => changeMinionHealth(g, minion.uid, step(v, minion.health)))
-            }
+            }}
           />
         )}
       </div>
@@ -154,6 +175,7 @@ function useMinionAnnouncement(game: Game): string {
 export function MinionArea({ game }: { game: Game }) {
   const message = useMinionAnnouncement(game)
   const headingId = useId()
+  const appears = useRef<HTMLButtonElement>(null)
   const positions = new Map(minionsInPlay(game).map((x, i) => [x.uid, i + 1]))
 
   return (
@@ -165,7 +187,7 @@ export function MinionArea({ game }: { game: Game }) {
       className="gap-4 p-3 pt-9 sm:p-4 sm:pt-9"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <MinionPicker game={game} />
+        <MinionPicker game={game} triggerRef={appears} />
         <p className="min-w-0 flex-1 basis-60 text-sm text-parchment-300">{m.minion_kill_rule()}</p>
       </div>
       {game.minions.length === 0 ? (
@@ -175,7 +197,11 @@ export function MinionArea({ game }: { game: Game }) {
           <ul className="grid gap-x-3 gap-y-6 pt-2 @xl:grid-cols-2 @4xl:grid-cols-3">
             {game.minions.map((minion) => (
               <li key={minion.uid} className="min-w-0">
-                <MinionCard minion={minion} position={positions.get(minion.uid) ?? null} />
+                <MinionCard
+                  minion={minion}
+                  position={positions.get(minion.uid) ?? null}
+                  onRemoved={() => appears.current?.focus()}
+                />
               </li>
             ))}
           </ul>

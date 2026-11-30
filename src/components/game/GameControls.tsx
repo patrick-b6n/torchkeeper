@@ -1,5 +1,5 @@
 import { Undo2 } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useState, type RefObject } from 'react'
 
 import { ConfirmDialog } from '@/components/theme/ConfirmDialog'
 import { Button } from '@/components/ui/button'
@@ -37,9 +37,11 @@ export function UndoButton({ className }: { className?: string }) {
 export function NewGameDialog({
   open,
   onOpenChange,
+  returnFocusRef,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  returnFocusRef?: RefObject<HTMLElement | null>
 }) {
   const clearGame = useGameStore((s) => s.clearGame)
   const setView = useUiStore((s) => s.setView)
@@ -51,6 +53,7 @@ export function NewGameDialog({
       title={m.game_new_confirm_title()}
       confirmLabel={m.game_new_confirm_action()}
       tone="destructive"
+      returnFocusRef={returnFocusRef}
       onConfirm={() => {
         clearGame()
         setView('setup')

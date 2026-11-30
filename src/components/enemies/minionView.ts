@@ -49,7 +49,10 @@ export function describeMinionChanges(prev: Game, next: Game): string {
     const before = prev.minions.find((x) => x.uid === minion.uid)
     const name = minionView(minion).name
     if (!before) {
-      parts.push(m.minion_announce_appears({ name }))
+      // A defeated card coming back can only be Undo of "Remove card".
+      parts.push(
+        minion.killed ? m.minion_announce_restored({ name }) : m.minion_announce_appears({ name }),
+      )
       continue
     }
     if (before === minion) continue

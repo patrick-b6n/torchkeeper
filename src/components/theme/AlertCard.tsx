@@ -7,6 +7,39 @@ import { m } from '@/paraglide/messages'
 
 import { Banner, type BannerTone } from './Banner'
 
+/**
+ * The control that had the focus before the first card of a queue opened, e.g. End turn.
+ * Shared by all cards, so a queue of alerts hands it on and the last one returns there
+ * (#18). Without it the focus falls to the top of the page.
+ */
+let opener: HTMLElement | null = null
+
+function rememberOpener() {
+  const active = document.activeElement
+  if (!(active instanceof HTMLElement) || active === document.body) return
+  if (active.closest('[role="alertdialog"], [role="dialog"]')) return
+  opener = active
+}
+
+/**
+ * Radix puts the focus on an AlertDialog's Cancel button, and these cards have none, so
+ * the focus would stay on the board behind the card, where a second Enter presses End
+ * turn again (#18). Focus the card's first button (its main action) instead.
+ */
+function focusCard(event: Event) {
+  rememberOpener()
+  const card = event.currentTarget
+  if (!(card instanceof HTMLElement)) return
+  event.preventDefault()
+  card.querySelector('button')?.focus()
+}
+
+function returnFocus(event: Event) {
+  if (!opener?.isConnected) return
+  event.preventDefault()
+  opener.focus()
+}
+
 type AlertCardProps = {
   open: boolean
   title: string
@@ -50,6 +83,8 @@ export function AlertCard({
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <AlertDialog.Content
+          onOpenAutoFocus={focusCard}
+          onCloseAutoFocus={returnFocus}
           className={cn(
             'fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-4 rounded-[18px_12px_20px_11px/13px_19px_11px_18px] tk-parchment px-6 pt-10 pb-6 text-center',
             'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',

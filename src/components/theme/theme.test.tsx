@@ -19,8 +19,8 @@ describe('Counter', () => {
     const user = userEvent.setup()
     render(<HealthCounter start={3} max={4} />)
     const group = screen.getByRole('group', { name: 'Health' })
-    const inc = screen.getByRole('button', { name: 'Increase Health' })
-    const dec = screen.getByRole('button', { name: 'Decrease Health' })
+    const inc = screen.getByRole('button', { name: '+1 Health' })
+    const dec = screen.getByRole('button', { name: '−1 Health' })
 
     await user.click(inc)
     expect(group).toHaveTextContent('4 / of 4')
@@ -35,13 +35,13 @@ describe('Counter', () => {
     const user = userEvent.setup()
     const onChange = vi.fn<(next: number) => void>()
     render(<Counter label="Rounds" value={9} onChange={onChange} />)
-    await user.click(screen.getByRole('button', { name: 'Increase Rounds' }))
+    await user.click(screen.getByRole('button', { name: '+1 Rounds' }))
     expect(onChange).toHaveBeenCalledWith(10)
   })
 
   it('has 56px-class buttons', () => {
     render(<HealthCounter />)
-    expect(screen.getByRole('button', { name: 'Increase Health' })).toHaveClass('size-tap')
+    expect(screen.getByRole('button', { name: '+1 Health' })).toHaveClass('size-tap')
   })
 })
 

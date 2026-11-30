@@ -133,7 +133,7 @@ export function EndScreen() {
         </div>
       </Panel>
 
-      <Panel title={m.end_stats_title()} titleTone="red" className="w-full max-w-3xl">
+      <Panel title={<h3>{m.end_stats_title()}</h3>} titleTone="red" className="w-full max-w-3xl">
         <GameSummary entry={entry} showResult={false} />
       </Panel>
 

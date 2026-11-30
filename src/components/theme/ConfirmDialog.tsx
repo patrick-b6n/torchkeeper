@@ -1,5 +1,5 @@
 import { AlertDialog } from 'radix-ui'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode, type RefObject } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -17,6 +17,11 @@ type ConfirmDialogProps = {
   cancelLabel?: string
   /** `destructive` paints the confirm button red, for actions that delete something. */
   tone?: 'default' | 'destructive'
+  /**
+   * Where the focus goes on close. Without it, the focus goes back to whatever had it when
+   * the dialog opened. Pass it when that element goes away, e.g. a menu item.
+   */
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 /**
@@ -32,12 +37,27 @@ export function ConfirmDialog({
   onConfirm,
   cancelLabel,
   tone = 'default',
+  returnFocusRef,
 }: ConfirmDialogProps) {
+  // Opened by state, not by a Radix trigger, so Radix can't give the focus back (#18).
+  // Remember what had it and return there, or keyboard users land at the top of the page.
+  const opener = useRef<HTMLElement | null>(null)
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <AlertDialog.Content
+          onOpenAutoFocus={() => {
+            const active = document.activeElement
+            opener.current =
+              active instanceof HTMLElement && active !== document.body ? active : null
+          }}
+          onCloseAutoFocus={(e) => {
+            const el = returnFocusRef?.current ?? opener.current
+            if (!el?.isConnected) return
+            e.preventDefault()
+            el.focus()
+          }}
           className={cn(
             'fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-4 rounded-[18px_12px_20px_11px/13px_19px_11px_18px] tk-parchment px-6 pt-10 pb-6 text-center',
             'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',

@@ -2,10 +2,7 @@ import { TORCH_LAYOUTS, type Act, type HeroCount, type TorchLayout } from '@/dat
 
 import type { Game } from './types'
 
-/**
- * The layout a running game uses for an act. It is read on every torch move, so the
- * user's overrides from the layout editor (#16) can plug in here.
- */
+/** The layout a running game uses for an act (the printed track from the game data). */
 export function activeTorchLayout(act: Act): TorchLayout {
   return TORCH_LAYOUTS[act]
 }

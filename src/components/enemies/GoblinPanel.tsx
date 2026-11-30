@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
 import { DefenseIcon, GoblinIcon, HeartIcon, SkullIcon } from '@/components/icons/icons'
 import { ArtSlot } from '@/components/theme/ArtSlot'
@@ -37,6 +37,8 @@ function GoblinSlotRow({
   const goblin = goblinBySlot(slot)
   const name = localized(goblin.name)
   const detailsId = useId()
+  // Kill takes its own button away; the focus goes back to the goblin's row (#18).
+  const row = useRef<HTMLButtonElement>(null)
   const color = `var(--goblin-${slot})`
 
   return (
@@ -51,6 +53,7 @@ function GoblinSlotRow({
       style={inPlay ? { borderLeftColor: color, borderLeftWidth: 6 } : undefined}
     >
       <button
+        ref={row}
         type="button"
         aria-expanded={open}
         aria-controls={detailsId}
@@ -126,7 +129,10 @@ function GoblinSlotRow({
               className="self-end"
               disabled={!playing}
               aria-label={m.goblin_kill_label({ slot, name })}
-              onClick={() => apply((g) => killGoblin(g, slot))}
+              onClick={() => {
+                apply((g) => killGoblin(g, slot))
+                row.current?.focus()
+              }}
             >
               <SkullIcon aria-hidden className="size-6" />
               {m.goblin_kill()}

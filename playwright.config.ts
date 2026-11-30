@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// Smoke tests arrive in #18.
+// Smoke, keyboard and accessibility tests (#18). They run against the dev server: a11y.spec
+// drives its live stores to reach each screen quickly.
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,

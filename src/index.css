@@ -197,6 +197,13 @@
     outline-offset: 3px;
     box-shadow: 0 0 0 6px rgb(18 14 11 / 0.85);
   }
+  /*
+   * On parchment the light ring is hard to see, and controls with their own shadow drop the
+   * dark halo (#18). Use dark ink there instead.
+   */
+  .tk-parchment :focus-visible {
+    outline-color: var(--ink);
+  }
 }
 
 /* Honour prefers-reduced-motion: no flicker, no slides, no fades. */

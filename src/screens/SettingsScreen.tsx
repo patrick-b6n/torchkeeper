@@ -16,7 +16,7 @@ import { SCREEN_LABELS } from './screens'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Panel title={title} className="w-full">
+    <Panel title={<h3>{title}</h3>} className="w-full">
       {children}
     </Panel>
   )

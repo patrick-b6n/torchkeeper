@@ -103,9 +103,9 @@ describe('setup screen', () => {
     const use = within(dialog).getByRole('button', { name: 'Use this hero' })
     expect(use).toBeDisabled()
     await user.type(within(dialog).getByLabelText('Hero name'), 'Brenna')
-    await user.click(within(dialog).getByRole('button', { name: 'Increase Max Health' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Decrease Max Focus' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Increase Speed' }))
+    await user.click(within(dialog).getByRole('button', { name: '+1 Max Health' }))
+    await user.click(within(dialog).getByRole('button', { name: '−1 Max Focus' }))
+    await user.click(within(dialog).getByRole('button', { name: '+1 Speed' }))
     await user.click(use)
     expect(within(seat(4)).getByText('Brenna')).toBeInTheDocument()
 

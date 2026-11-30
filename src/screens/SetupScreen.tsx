@@ -188,17 +188,6 @@ function SeatPanel({
           <span className="px-2 text-lg text-ink-muted">{m.setup_no_hero()}</span>
         )}
       </div>
-      <Button variant={info ? 'wood' : 'default'} onClick={() => setOpen(true)}>
-        {info ? m.setup_change_hero() : m.setup_choose_hero()}
-      </Button>
-      <TextField
-        label={m.setup_player_name()}
-        note={m.setup_optional()}
-        value={seat.playerName}
-        maxLength={NAME_MAX_LENGTH}
-        autoComplete="off"
-        onChange={(name) => setPlayerName(index, name)}
-      />
       <HeroPicker
         open={open}
         onOpenChange={setOpen}
@@ -207,6 +196,18 @@ function SeatPanel({
         taken={taken}
         onChooseHero={(heroId) => chooseHero(index, heroId)}
         onChooseCustom={(custom) => chooseCustom(index, custom)}
+      >
+        <Button variant={info ? 'wood' : 'default'}>
+          {info ? m.setup_change_hero() : m.setup_choose_hero()}
+        </Button>
+      </HeroPicker>
+      <TextField
+        label={m.setup_player_name()}
+        note={m.setup_optional()}
+        value={seat.playerName}
+        maxLength={NAME_MAX_LENGTH}
+        autoComplete="off"
+        onChange={(name) => setPlayerName(index, name)}
       />
     </Panel>
   )

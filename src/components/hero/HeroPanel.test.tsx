@@ -86,12 +86,12 @@ describe('hero panel', () => {
     startGame()
     const brenna = hero('Brenna')
 
-    expect(within(brenna).getByRole('button', { name: 'Increase Health' })).toBeDisabled()
-    expect(within(brenna).getByRole('button', { name: 'Increase Focus' })).toBeDisabled()
+    expect(within(brenna).getByRole('button', { name: '+1 Health' })).toBeDisabled()
+    expect(within(brenna).getByRole('button', { name: '+1 Focus' })).toBeDisabled()
 
-    await tap(user, brenna, 'Decrease Focus', 2)
+    await tap(user, brenna, '−1 Focus', 2)
     expect(value(brenna, 'Focus')).toHaveTextContent('0 / of 2')
-    expect(within(brenna).getByRole('button', { name: 'Decrease Focus' })).toBeDisabled()
+    expect(within(brenna).getByRole('button', { name: '−1 Focus' })).toBeDisabled()
     expect(useGameStore.getState().game!.heroes[1]!.stats.focusSpent).toBe(2)
     expect(steps()).toBe(2)
   })
@@ -102,14 +102,14 @@ describe('hero panel', () => {
     startGame()
     const brenna = hero('Brenna')
 
-    await tap(user, brenna, 'Decrease Health', 3)
+    await tap(user, brenna, '−1 Health', 3)
     expect(value(brenna, 'Health')).toHaveTextContent('0 / of 3')
     expect(brenna).toHaveAttribute('data-unconscious', 'true')
     expect(brenna).toHaveAccessibleDescription('Unconscious. +1 Health brings this hero back.')
     expect(announcement()).toHaveTextContent('Brenna: Health 0 of 3. Brenna is unconscious.')
     expect(useGameStore.getState().game!.heroes[1]!.stats.knockouts).toBe(1)
 
-    await tap(user, brenna, 'Increase Health')
+    await tap(user, brenna, '+1 Health')
     expect(brenna).not.toHaveAttribute('data-unconscious')
     expect(within(brenna).queryByText('Unconscious')).not.toBeInTheDocument()
     expect(announcement()).toHaveTextContent('Brenna: Health 1 of 3. Brenna is back on their feet.')
@@ -123,8 +123,8 @@ describe('hero panel', () => {
     const rest = within(lanon).getByRole('button', { name: /^Rest/ })
     expect(rest).toBeDisabled()
 
-    await tap(user, lanon, 'Decrease Health', 5)
-    await tap(user, lanon, 'Decrease Focus', 1)
+    await tap(user, lanon, '−1 Health', 5)
+    await tap(user, lanon, '−1 Focus', 1)
     expect(rest).toBeEnabled()
     const before = steps()
 

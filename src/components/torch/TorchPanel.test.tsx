@@ -75,10 +75,10 @@ describe('torch track', () => {
     const user = userEvent.setup()
     render(<App />)
     start()
-    const up = screen.getByRole('button', { name: 'Torch up 1' })
+    const up = screen.getByRole('button', { name: '+1 torch, up' })
     expect(up).toBeDisabled()
 
-    await user.click(screen.getByRole('button', { name: 'Torch down 1 without events' }))
+    await user.click(screen.getByRole('button', { name: '−1 torch, down without events' }))
     expect(game().torch).toBe(8)
     expect(game().alerts).toEqual([])
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()

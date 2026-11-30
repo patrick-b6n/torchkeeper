@@ -45,7 +45,7 @@ describe('boss panel', () => {
     start()
     await user.click(screen.getByRole('button', { name: 'Enter the Lair' }))
     const dialog = await screen.findByRole('dialog', { name: 'Enter the Lair: which boss?' })
-    expect(within(dialog).getAllByRole('button', { name: /Altars on/ })).toHaveLength(6)
+    expect(within(dialog).getAllByRole('button', { name: /Altars? on/ })).toHaveLength(6)
     await user.click(within(dialog).getByRole('button', { name: /^Dragon/ }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -76,7 +76,7 @@ describe('boss panel', () => {
     expect(damage()).toBeDisabled()
     expect(damage()).toHaveAccessibleDescription(/^Place an altar marker/)
 
-    const toggle = within(boss()).getByRole('button', { name: 'Altar marker placed on 3' })
+    const toggle = within(boss()).getByRole('button', { name: /^Altar marker: ?Space 3$/ })
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-pressed', 'true')

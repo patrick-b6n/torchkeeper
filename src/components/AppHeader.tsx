@@ -1,6 +1,6 @@
 import { Check, Menu } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { NewGameDialog, UndoButton } from '@/components/game/GameControls'
 import { TorchIcon } from '@/components/icons/icons'
@@ -22,6 +22,8 @@ function AppMenu({ showStyleguide }: { showStyleguide: boolean }) {
   const setView = useUiStore((s) => s.setView)
   const game = useGame()
   const [confirmNew, setConfirmNew] = useState(false)
+  // The menu item that opened a dialog is gone by the time it closes: return to the menu.
+  const menuButton = useRef<HTMLButtonElement>(null)
   const [confirmExhausted, setConfirmExhausted] = useState(false)
   const apply = useGameStore((s) => s.apply)
   // Only in Act 1: the dungeon is fully explored and no Lair Door was found (#14).
@@ -33,7 +35,12 @@ function AppMenu({ showStyleguide }: { showStyleguide: boolean }) {
     <>
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
-          <Button variant="outline" className="px-3 sm:px-4" aria-label={m.nav_menu()}>
+          <Button
+            ref={menuButton}
+            variant="outline"
+            className="min-w-tap px-3 sm:px-4"
+            aria-label={m.nav_menu()}
+          >
             <Menu aria-hidden />
             <span aria-hidden className="hidden sm:inline">
               {m.nav_menu()}
@@ -83,8 +90,9 @@ function AppMenu({ showStyleguide }: { showStyleguide: boolean }) {
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
-      <NewGameDialog open={confirmNew} onOpenChange={setConfirmNew} />
+      <NewGameDialog open={confirmNew} onOpenChange={setConfirmNew} returnFocusRef={menuButton} />
       <ConfirmDialog
+        returnFocusRef={menuButton}
         open={confirmExhausted}
         onOpenChange={setConfirmExhausted}
         title={m.exhausted_confirm_title()}

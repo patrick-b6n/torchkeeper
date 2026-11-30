@@ -1,5 +1,5 @@
 import { Dialog } from 'radix-ui'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { Banner } from '@/components/theme/Banner'
 import { Button } from '@/components/ui/button'
@@ -25,6 +25,8 @@ type HeroPickerProps = {
   taken: ReadonlyMap<string, number>
   onChooseHero: (heroId: string) => void
   onChooseCustom: (custom: CustomHeroInput) => void
+  /** The button that opens the picker. As the dialog's trigger it gets the focus back (#18). */
+  children: ReactNode
 }
 
 /**
@@ -39,6 +41,7 @@ export function HeroPicker({
   taken,
   onChooseHero,
   onChooseCustom,
+  children,
 }: HeroPickerProps) {
   const [customOpen, setCustomOpen] = useState(false)
   const close = () => {
@@ -54,6 +57,7 @@ export function HeroPicker({
         onOpenChange(next)
       }}
     >
+      <Dialog.Trigger asChild>{children}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content

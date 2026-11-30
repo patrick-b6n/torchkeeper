@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 
 import { AppHeader } from '@/components/AppHeader'
 import { PwaPrompt } from '@/components/PwaPrompt'
@@ -13,10 +13,9 @@ import {
   SettingsScreen,
   SetupScreen,
 } from '@/screens/lazyScreens'
-import { PlaceholderScreen } from '@/screens/PlaceholderScreen'
 import { useGame } from '@/store/game'
 import { useSettingsStore } from '@/store/settings'
-import { useUiStore } from '@/store/ui'
+import { useUiStore, type View } from '@/store/ui'
 
 // Dev-only styleguide (#4). `import.meta.env.DEV` is false in production builds, so the
 // screen and its chunk are dropped there.
@@ -36,11 +35,29 @@ function Screen() {
       return <HistoryScreen />
     case 'settings':
       return <SettingsScreen />
-    case 'torchEditor':
-      return <PlaceholderScreen screen={view} />
     default:
       return <SetupScreen />
   }
+}
+
+/**
+ * After a screen change the button that caused it is often gone (Start game, See the
+ * result), and the focus falls to the top of the page. Put it on the new screen's heading
+ * instead (#18). Rendered inside the Suspense boundary, so it runs once the screen is there.
+ */
+function FocusScreenHeading({ view }: { view: View }) {
+  const shown = useRef(view)
+  useEffect(() => {
+    if (shown.current === view) return
+    shown.current = view
+    const active = document.activeElement
+    if (active && active !== document.body && active.isConnected) return
+    const heading = document.querySelector<HTMLElement>('main h2')
+    if (!heading) return
+    heading.tabIndex = -1
+    heading.focus()
+  }, [view])
+  return null
 }
 
 export default function App() {
@@ -50,6 +67,7 @@ export default function App() {
   const keepAwake = useSettingsStore((s) => s.keepAwake)
   const playing = useGame()?.status === 'playing'
   useScreenWakeLock(keepAwake && playing)
+  const view = useUiStore((s) => s.view)
   useEffect(preloadScreens, [])
 
   return (
@@ -59,6 +77,7 @@ export default function App() {
       <main className="flex flex-1 flex-col">
         <Suspense fallback={null}>
           <Screen />
+          <FocusScreenHeading view={view} />
         </Suspense>
       </main>
       <PwaPrompt />

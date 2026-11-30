@@ -91,7 +91,10 @@ export function BossPicker({
                         />
                         <span className="flex items-center gap-1 text-base font-semibold">
                           <AltarIcon aria-hidden className="size-5" />
-                          {m.boss_altars({ spaces: boss.altars.join(', ') })}
+                          {m.boss_altars({
+                            count: boss.altars.length,
+                            spaces: boss.altars.join(', '),
+                          })}
                         </span>
                       </span>
                       <span className="text-sm leading-snug">

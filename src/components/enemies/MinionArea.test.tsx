@@ -71,8 +71,8 @@ describe('minions', () => {
     const submit = within(dialog).getByRole('button', { name: 'Minion appears' })
     expect(submit).toBeDisabled()
     await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), '  Giant Rat ')
-    await user.click(within(dialog).getByRole('button', { name: 'Decrease Health' }))
-    await user.click(within(dialog).getByRole('button', { name: 'Increase Speed' }))
+    await user.click(within(dialog).getByRole('button', { name: '−1 Health' }))
+    await user.click(within(dialog).getByRole('button', { name: '+1 Speed' }))
     await user.click(submit)
 
     expect(game().minions[0]).toMatchObject({
@@ -91,18 +91,18 @@ describe('minions', () => {
     start(16)
     act(() => useGameStore.getState().apply((g) => addMinion(g, { custom: { ...RAT, health: 2 } })))
     const rat = card('Rat')
-    await user.click(within(rat).getByRole('button', { name: 'Decrease Health' }))
+    await user.click(within(rat).getByRole('button', { name: '−1 Health' }))
     expect(screen.getByText('Rat: Health 1 of 2.')).toBeInTheDocument()
     const before = steps()
 
-    await user.click(within(rat).getByRole('button', { name: 'Decrease Health' }))
+    await user.click(within(rat).getByRole('button', { name: '−1 Health' }))
     expect(steps()).toBe(before + 1)
     expect(game()).toMatchObject({ torch: 16 - MINION_KILL_TORCH, lairFilled: 1 })
     expect(game().stats.minionsKilled).toBe(1)
     expect(rat).toHaveAccessibleDescription(
       'Defeated. Its kill moved the torch and filled a Lair heart slot.',
     )
-    expect(within(rat).queryByRole('button', { name: 'Decrease Health' })).not.toBeInTheDocument()
+    expect(within(rat).queryByRole('button', { name: '−1 Health' })).not.toBeInTheDocument()
     expect(screen.getByText('Rat defeated. Torch +6. Lair 1 of 2.')).toBeInTheDocument()
     expect(lair()).toHaveTextContent('1 of 2 heart slots filled')
 
@@ -118,7 +118,7 @@ describe('minions', () => {
     render(<App />)
     start(9)
     act(() => useGameStore.getState().apply((g) => addMinion(g, { custom: RAT })))
-    await user.click(within(card('Rat')).getByRole('button', { name: 'Decrease Health' }))
+    await user.click(within(card('Rat')).getByRole('button', { name: '−1 Health' }))
     expect(game().torch).toBe(7)
     expect(screen.getByText('Rat defeated. Torch +2. Lair 1 of 2.')).toBeInTheDocument()
   })
@@ -134,10 +134,14 @@ describe('minions', () => {
       apply((g) => changeMinionHealth(g, 0, -1))
     })
     expect(card('Troll')).toHaveTextContent('1. from the left')
-    await user.click(screen.getByRole('button', { name: 'Remove Rat from the table' }))
+    await user.click(screen.getByRole('button', { name: 'Remove card: Rat' }))
     expect(game().minions.map((x) => x.minionId)).toEqual(['troll'])
     expect(game().stats.minionsKilled).toBe(1)
     expect(screen.getByText('Rat removed from the table.')).toBeInTheDocument()
+
+    act(() => undo())
+    expect(screen.getByText('Rat is back on the table, defeated.')).toBeInTheDocument()
+    expect(screen.queryByText('Rat appears.')).not.toBeInTheDocument()
   })
 
   it('the Enemy Action alert lists minions in play left to right', () => {

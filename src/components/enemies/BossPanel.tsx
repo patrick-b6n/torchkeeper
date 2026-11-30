@@ -168,7 +168,6 @@ function AltarToggle({
       <button
         type="button"
         aria-pressed={covered}
-        aria-label={m.boss_altar_toggle({ space })}
         aria-describedby={locked ? hintId : undefined}
         disabled={!playing || locked}
         onClick={() => apply((g) => setAltarCovered(g, space, !covered))}
@@ -191,9 +190,11 @@ function AltarToggle({
         <AltarIcon aria-hidden className="size-7 shrink-0" />
         <span className="flex min-w-0 flex-col">
           <span className="font-banner text-lg leading-tight font-bold">
+            <span className="sr-only">{m.boss_altar_toggle()} </span>
             {m.boss_track_space({ number: space })}
           </span>
-          <span className="text-sm leading-tight">
+          {/* aria-pressed already says whether it is placed. */}
+          <span aria-hidden className="text-sm leading-tight">
             {covered ? m.boss_altar_on() : m.boss_altar_off()}
           </span>
         </span>
