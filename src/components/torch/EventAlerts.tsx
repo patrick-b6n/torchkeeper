@@ -50,7 +50,11 @@ function GoblinBody({ game }: { game: Game }) {
   const slot = nextGoblin(game)
   return (
     <div className="flex flex-col gap-2">
-      {slot && <p>{m.alert_goblin_body({ slot, name: localized(goblinBySlot(slot).name) })}</p>}
+      {slot ? (
+        <p>{m.alert_goblin_body({ slot, name: localized(goblinBySlot(slot).name) })}</p>
+      ) : (
+        <p className="font-semibold">{m.goblin_full_warning()}</p>
+      )}
       {game.act === 2 && <p className="font-semibold">{m.alert_goblin_act2()}</p>}
     </div>
   )
@@ -82,14 +86,28 @@ function EnemyBody({ game }: { game: Game }) {
           {game.goblins.length === 0 ? (
             <None />
           ) : (
-            <ul className="flex flex-wrap gap-x-3 text-base">
-              {game.goblins.map((slot) => (
-                <li key={slot} className="flex items-center gap-1">
-                  <GoblinIcon aria-hidden className="size-5" color={`var(--goblin-${slot})`} />
-                  {slot}. {localized(goblinBySlot(slot).name)}
-                </li>
-              ))}
-            </ul>
+            <>
+              <p className="text-base">{m.goblin_announce_count({ count: game.goblins.length })}</p>
+              <ul className="flex flex-col gap-1 text-base">
+                {game.goblins.map((slot) => {
+                  const goblin = goblinBySlot(slot)
+                  return (
+                    <li key={slot}>
+                      <GoblinIcon
+                        aria-hidden
+                        className="mr-1 inline size-5 align-text-bottom"
+                        color={`var(--goblin-${slot})`}
+                      />
+                      <span className="font-semibold">
+                        {slot}. {localized(goblin.name)}
+                      </span>
+                      {': '}
+                      {localized(goblin.behaviour)}
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
           )}
         </Step>
         <Step title={m.alert_enemy_minions()}>
@@ -193,6 +211,7 @@ export function EventAlerts({ game }: { game: Game }) {
   const apply = useGameStore((s) => s.apply)
   const message = useNewAlerts(game)
   const alert = game.alerts[0]
+  const goblinSlot = nextGoblin(game)
   const count = game.alerts.length
   const AlertIcon = alert ? ICON[alert.kind] : null
   const Body = alert ? BODY[alert.kind] : null
@@ -218,13 +237,15 @@ export function EventAlerts({ game }: { game: Game }) {
             alert.kind === 'goblin' ? (
               <Button
                 size="lg"
-                className="w-full"
+                className="w-full whitespace-normal"
                 onClick={() =>
                   apply((g) => resolveGoblinEncounter(g, alert.id, { now: Date.now() }))
                 }
               >
                 <GoblinIcon aria-hidden />
-                {m.alert_goblin_add({ slot: nextGoblin(game) ?? 5 })}
+                {goblinSlot === null
+                  ? m.goblin_add_defeat()
+                  : m.alert_goblin_add({ slot: goblinSlot })}
               </Button>
             ) : undefined
           }

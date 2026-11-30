@@ -30,6 +30,7 @@ export {
   addGoblin,
   advanceTorch,
   dismissAlert,
+  killGoblin,
   moveTorch,
   nextGoblin,
   resolveGoblinEncounter,

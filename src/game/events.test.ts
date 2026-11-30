@@ -5,6 +5,7 @@ import {
   advanceTorch,
   createGame,
   dismissAlert,
+  killGoblin,
   moveTorch,
   nextGoblin,
   nudgeTorch,
@@ -226,6 +227,45 @@ describe('goblins and alerts', () => {
     const lost = addGoblin(game(2, { goblins: [1, 2, 3, 4] }), NOW)
     expect(lost).toMatchObject({ status: 'defeat', defeatCause: 'goblins', endedAt: 5000 })
     expect(kinds(lost)).toEqual([['defeat', 7]])
+  })
+
+  it('adds 1, 2, 3, 4 in order and refills a freed number first', () => {
+    let g = game(3)
+    for (const slot of [1, 2, 3, 4] as const) {
+      g = addGoblin(g, NOW)
+      expect(g.goblins.at(-1)).toBe(slot)
+    }
+    g = killGoblin(killGoblin(g, 3), 1)
+    expect(g.goblins).toEqual([2, 4])
+    expect(g.stats.goblinsKilled).toBe(2)
+    g = addGoblin(g, NOW)
+    expect(g.goblins).toEqual([1, 2, 4])
+    g = addGoblin(g, NOW)
+    expect(g.goblins).toEqual([1, 2, 3, 4])
+    expect(g.status).toBe('playing')
+  })
+
+  it('a 5th goblin after kills and refills is still a defeat, and changes no goblins', () => {
+    let g = game(4)
+    for (let i = 0; i < 4; i++) g = addGoblin(g, NOW)
+    g = addGoblin(killGoblin(g, 2), NOW)
+    expect(g.goblins).toEqual([1, 2, 3, 4])
+    const lost = addGoblin(g, NOW)
+    expect(lost).toMatchObject({ status: 'defeat', defeatCause: 'goblins' })
+    expect(lost.goblins).toEqual([1, 2, 3, 4])
+    // After a defeat nothing more happens.
+    expect(addGoblin(lost, NOW)).toBe(lost)
+    expect(killGoblin(lost, 1)).toBe(lost)
+  })
+
+  it('killing a goblin returns it to the pool and counts the kill', () => {
+    const g = game(2, { goblins: [1, 3] })
+    const killed = killGoblin(g, 3)
+    expect(killed.goblins).toEqual([1])
+    expect(killed.stats.goblinsKilled).toBe(1)
+    expect(nextGoblin(killed)).toBe(2)
+    // A goblin that is not in play: nothing happens.
+    expect(killGoblin(g, 2)).toBe(g)
   })
 
   it('resolving a Goblin Encounter adds the goblin and closes the alert at once', () => {

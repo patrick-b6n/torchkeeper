@@ -112,6 +112,19 @@ The Lair panel shows one heart slot per hero; **Enter the Lair** is enabled and 
 once all are filled (#13 gives it its action). Rules: `addMinion`, `changeMinionHealth`,
 `removeMinion`, `isValidCustomMinion`, `isLairOpen` in `src/game/minions.ts`.
 
+### Goblins
+
+The Goblins panel (`GoblinPanel.tsx`) sits in the right enemy column under the Lair. It shows
+the number of goblins in play in large type (Pokey's and Stabby's damage depends on it) and
+the 4 numbered slots in the mat colours, each with its number, icon, name and "In play" or "In
+the pool". **Add goblin N** (here or on the Goblin Encounter alert) brings in the lowest free
+number. Tapping a goblin opens its Health, Defense and behaviour and, while it is in play,
+**Kill**, which returns it to the pool and counts the kill (`stats.goblinsKilled`). With all 4
+in play the button turns red ("Add a 5th goblin: defeat") and adding ends the game (cause:
+goblins); Undo takes it back. The Enemy Action alert lists the goblins in play with their
+behaviour. Rules: `addGoblin`, `nextGoblin`, `killGoblin`, `resolveGoblinEncounter` in
+`src/game/events.ts`.
+
 ### Base path
 
 The app is served from `/` by default. GitHub Pages serves it from `/torchkeeper/`, so set `VITE_BASE` when you build:

@@ -104,6 +104,20 @@ export function addGoblin(game: Game, options: RuleOptions): Game {
   return { ...game, goblins: [...game.goblins, slot].toSorted((a, b) => a - b) }
 }
 
+/**
+ * "Kill" on a goblin (#12): goblins have 1 Health, so one hit returns it to the pool and
+ * its number is free again for the next "Add goblin". The kill is counted for the stats.
+ * A goblin that is not in play, or a game that is not being played, is left alone.
+ */
+export function killGoblin(game: Game, slot: GoblinSlot): Game {
+  if (game.status !== 'playing' || !game.goblins.includes(slot)) return game
+  return {
+    ...game,
+    goblins: game.goblins.filter((s) => s !== slot),
+    stats: { ...game.stats, goblinsKilled: game.stats.goblinsKilled + 1 },
+  }
+}
+
 /** Removes an alert from the queue. Use it with `applyQuietly`: acknowledging is not an undo step. */
 export function dismissAlert(game: Game, id: number): Game {
   if (!game.alerts.some((a) => a.id === id)) return game

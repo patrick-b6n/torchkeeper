@@ -267,5 +267,29 @@
   "lair_hint": "One heart slot per hero. Each defeated minion fills one.",
   "lair_enter": "Enter the Lair",
   "lair_ready": "Every heart slot is filled: the heroes may enter the Lair.",
-  "lair_locked": "Fill every heart slot to enter the Lair."
+  "lair_locked": "Fill every heart slot to enter the Lair.",
+  "goblin_title": "Goblins",
+  "goblin_in_play_label": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "goblin in play",
+        "countPlural=*": "goblins in play"
+      }
+    }
+  ],
+  "goblin_count_hint": "{pokey} and {stabby} deal damage based on this number.",
+  "goblin_add_defeat": "Add a 5th goblin: defeat",
+  "goblin_full_warning": "All 4 goblins are in play. If another one has to join, the game is lost.",
+  "goblin_state_in_play": "In play",
+  "goblin_state_pool": "In the pool",
+  "goblin_behaviour": "Behaviour",
+  "goblin_kill": "Kill",
+  "goblin_kill_label": "Kill goblin {slot}, {name}",
+  "goblin_kill_hint": "Goblins have 1 Health. A killed goblin goes back to the pool and its number is free again.",
+  "goblin_kills": "Goblins killed: {count}",
+  "goblin_announce_added": "Goblin {slot}, {name}, joins.",
+  "goblin_announce_removed": "Goblin {slot}, {name}, back in the pool.",
+  "goblin_announce_count": "Goblins in play: {count}."
 }

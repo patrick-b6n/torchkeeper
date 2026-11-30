@@ -267,5 +267,29 @@
   "lair_hint": "Ein Herzfeld pro Held. Jeder besiegte Scherge füllt eines.",
   "lair_enter": "Den Hort betreten",
   "lair_ready": "Alle Herzfelder sind gefüllt: Die Helden dürfen den Hort betreten.",
-  "lair_locked": "Fülle alle Herzfelder, um den Hort zu betreten."
+  "lair_locked": "Fülle alle Herzfelder, um den Hort zu betreten.",
+  "goblin_title": "Goblins",
+  "goblin_in_play_label": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Goblin im Spiel",
+        "countPlural=*": "Goblins im Spiel"
+      }
+    }
+  ],
+  "goblin_count_hint": "{pokey} und {stabby} verursachen Schaden abhängig von dieser Zahl.",
+  "goblin_add_defeat": "5. Goblin: Niederlage",
+  "goblin_full_warning": "Alle 4 Goblins sind im Spiel. Muss ein weiterer dazukommen, ist das Spiel verloren.",
+  "goblin_state_in_play": "Im Spiel",
+  "goblin_state_pool": "Im Vorrat",
+  "goblin_behaviour": "Verhalten",
+  "goblin_kill": "Besiegen",
+  "goblin_kill_label": "Goblin {slot}, {name}, besiegen",
+  "goblin_kill_hint": "Goblins haben 1 Leben. Ein besiegter Goblin kommt zurück in den Vorrat, seine Nummer ist wieder frei.",
+  "goblin_kills": "Besiegte Goblins: {count}",
+  "goblin_announce_added": "Goblin {slot}, {name}, kommt hinzu.",
+  "goblin_announce_removed": "Goblin {slot}, {name}, zurück im Vorrat.",
+  "goblin_announce_count": "Goblins im Spiel: {count}."
 }

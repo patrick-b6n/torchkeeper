@@ -1,12 +1,13 @@
 import type { Game } from '@/game'
 import { m } from '@/paraglide/messages'
 
+import { GoblinPanel } from './GoblinPanel'
 import { LairPanel } from './LairPanel'
 import { MinionArea } from './MinionArea'
 
 /**
  * The enemy areas below the heroes (#10 layout): minions (#11) in the wide column, the
- * Lair heart slots beside them; goblins (#12) and the boss (#13) join here. Stacked on a
+ * Lair heart slots and the goblins (#12) beside them; the boss (#13) joins here. Stacked on a
  * phone, two columns from `lg`.
  */
 export function EnemyArea({ game }: { game: Game }) {
@@ -18,6 +19,7 @@ export function EnemyArea({ game }: { game: Game }) {
       <MinionArea game={game} />
       <div className="flex flex-col gap-6">
         <LairPanel game={game} />
+        <GoblinPanel game={game} />
       </div>
     </section>
   )
