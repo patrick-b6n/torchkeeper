@@ -40,7 +40,8 @@ There is one dark, torchlit theme (no light mode). Its colour tokens are CSS var
 
 - Icons: `src/components/icons/` is the app's own flat SVG set. `ICONS` in `registry.ts` gives each icon a localized name. An icon is decorative unless you pass `title`.
 - Components: `src/components/theme/` holds `Panel` (parchment, stone or wood, with an optional banner title and frame), `Banner`, `IconBadge`, `Counter` (±1 only), `AlertCard` (a modal that must be dismissed) and `ArtSlot`. `Button` has torchlit variants, and every size is at least 56px tall.
-- **Art slots:** `<ArtSlot name="…" />` shows `public/art/<name>.webp` when that file exists and the CSS/SVG fallback otherwise. Slot names are `background`, `panel-frame`, `hero-<id>`, `minion-<id>`, `boss-<id>` and `goblin-1` … `goblin-4`. The list of existing files is built at build time (and is live in dev), so missing art never causes a 404.
+- **Art slots:** `<ArtSlot name="…" />` shows `public/art/<name>.webp` when that file exists and the CSS/SVG fallback otherwise. Slot names are `background`, `panel-frame`, `hero-<id>` (plus `hero-custom`), `minion-<id>` (plus `minion-custom`), `boss-<id>` and `goblin-1` … `goblin-4`. The list of existing files is built at build time (and is live in dev), so missing art never causes a 404.
+- **Art prompts:** [`docs/art-prompts.md`](docs/art-prompts.md) has an image-generator prompt, size and file name for every slot, and the steps to convert and drop a picture in. A test fails if a slot is missing from it.
 - In dev (`pnpm dev`) the nav has a **Styleguide** button that shows every component and icon. It is left out of production builds.
 
 ### Game data
