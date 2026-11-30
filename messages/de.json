@@ -324,5 +324,87 @@
   "boss_announce_marker": "{boss}: Marker {number} auf {value}.",
   "boss_announce_altar_on": "Altarmarker auf {space} platziert.",
   "boss_announce_altar_off": "Altarmarker von {space} entfernt.",
-  "boss_announce_enter": "Die Helden betreten den Hort. {boss} erwartet sie."
+  "boss_announce_enter": "Die Helden betreten den Hort. {boss} erwartet sie.",
+  "end_see_result": "Zum Ergebnis",
+  "end_stay": "Beim Spielplan bleiben",
+  "end_game_over": "Das Spiel ist vorbei.",
+  "end_undo_hint": "Versehentlich getippt? Rückgängig nimmt die letzte Aktion zurück und kehrt ins Spiel zurück.",
+  "end_cause_victory": "Boss besiegt",
+  "end_cause_torch": "Die Fackel hat den Totenkopf erreicht",
+  "end_cause_goblins": "Ein 5. Goblin wurde gebraucht",
+  "end_cause_exhausted": "Dungeon erschöpft",
+  "end_stats_title": "Dieses Spiel",
+  "end_stat_result": "Ergebnis",
+  "end_stat_heroes": "Helden",
+  "end_stat_boss": "Boss",
+  "end_boss_none": "Hort nicht erreicht",
+  "end_stat_play_time": "Spielzeit",
+  "end_duration_hm": "{hours} Std. {minutes} Min.",
+  "end_duration_m": "{minutes} Min.",
+  "end_duration_short": "unter 1 Min.",
+  "end_stat_turns": "Gespielte Züge",
+  "end_stat_torch": "Fackel am nächsten am Totenkopf",
+  "end_torch_reached": "Totenkopf erreicht",
+  "end_torch_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Feld entfernt",
+        "countPlural=*": "{count} Felder entfernt"
+      }
+    }
+  ],
+  "end_stat_minions": "Besiegte Schergen",
+  "end_stat_goblins": "Besiegte Goblins",
+  "end_heroes_title": "Helden",
+  "end_heroes_caption": "Je Held: erlittener Schaden, ausgegebener Fokus und wie oft bewusstlos",
+  "end_col_hero": "Held",
+  "end_col_damage": "Erlittener Schaden",
+  "end_col_focus": "Ausgegebener Fokus",
+  "end_col_knockouts": "Bewusstlos",
+  "end_player": "Spieler: {name}",
+  "end_none": "Es ist noch kein Spiel zu Ende gegangen.",
+  "end_running": "Das Spiel läuft noch.",
+  "end_back_to_game": "Zurück zum Spiel",
+  "end_open_history": "Verlauf anzeigen",
+  "exhausted_menu": "Dungeon erschöpft",
+  "exhausted_confirm_title": "Dungeon erschöpft?",
+  "exhausted_confirm_body": "Alle Räume sind erkundet und keine Horttür wurde gefunden. Das Spiel endet als Niederlage. Rückgängig auf dem Spielende-Bildschirm nimmt das zurück.",
+  "exhausted_confirm_action": "Als Niederlage beenden",
+  "history_totals_title": "Gesamt",
+  "history_played": "Gespielte Partien",
+  "history_win_rate": "Siegquote",
+  "history_rate_of": "{rate} ({wins} von {played})",
+  "history_per_boss": "Siegquote je Boss",
+  "history_lost_before_lair": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Vor dem Hort verloren: 1 Partie",
+        "countPlural=*": "Vor dem Hort verloren: {count} Partien"
+      }
+    }
+  ],
+  "history_no_boss": "Noch keine Partie hat den Hort erreicht.",
+  "history_most_played": "Meistgespielter Held",
+  "history_most_played_value": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{names} (1 Partie)",
+        "countPlural=*": "{names} ({count} Partien)"
+      }
+    }
+  ],
+  "history_games_title": "Vergangene Partien",
+  "history_empty": "Noch keine beendeten Partien. Beendete Partien erscheinen hier.",
+  "history_details": "Details",
+  "history_clear": "Verlauf löschen",
+  "history_clear_confirm_title": "Verlauf löschen?",
+  "history_clear_confirm_body": "Alle beendeten Partien und ihre Summen werden gelöscht. Das lässt sich nicht rückgängig machen.",
+  "history_clear_confirm_action": "Verlauf löschen",
+  "history_cleared": "Verlauf gelöscht."
 }

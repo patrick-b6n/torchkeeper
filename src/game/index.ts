@@ -69,4 +69,18 @@ export {
   startSpace,
   stepsToSkull,
 } from './torch'
+export { exhaustDungeon, isGameOver } from './end'
+export {
+  FINISHED_GAME_SCHEMA_VERSION,
+  heroKey,
+  historyTotals,
+  isFinishedGame,
+  playTime,
+  summarizeGame,
+  type BossRecord,
+  type FinishedGame,
+  type FinishedHero,
+  type HeroRecord,
+  type HistoryTotals,
+} from './history'
 export { GAME_SCHEMA_VERSION, isGame, migrateGame } from './schema'

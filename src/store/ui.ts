@@ -1,9 +1,10 @@
 import { create } from 'zustand'
 
-import type { Game } from '@/game'
+import { isGameOver, type Game } from '@/game'
 import type { Screen } from '@/screens/screens'
 
 import { useGameStore } from './game'
+import { watchGameForHistory } from './history'
 
 /** The dev-only styleguide (#4) is a view too, but not a real screen. */
 export type View = Screen | 'styleguide'
@@ -16,7 +17,7 @@ interface UiState {
 /** Where to land after a reload: back into a running game, onto its result, or setup. */
 export function initialView(game: Game | null): View {
   if (!game) return 'setup'
-  if (game.status === 'victory' || game.status === 'defeat') return 'end'
+  if (isGameOver(game)) return 'end'
   return 'game'
 }
 
@@ -28,3 +29,16 @@ export const useUiStore = create<UiState>()((set) => ({
   view: initialView(useGameStore.getState().game),
   setView: (view) => set({ view }),
 }))
+
+// Finished games are written to the history from the start (#14).
+watchGameForHistory()
+
+// Undo on the end screen (#14) takes a finished game back into play: follow it to the board.
+useGameStore.subscribe((state, prev) => {
+  const now = state.game
+  const before = prev.game
+  if (!now || !before || now.id !== before.id) return
+  if (isGameOver(before) && !isGameOver(now) && useUiStore.getState().view === 'end') {
+    useUiStore.getState().setView('game')
+  }
+})

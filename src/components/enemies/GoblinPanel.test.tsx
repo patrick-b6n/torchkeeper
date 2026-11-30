@@ -99,7 +99,7 @@ describe('goblins', () => {
     expect(game()).toMatchObject({ status: 'defeat', defeatCause: 'goblins' })
     const alert = screen.getByRole('alertdialog', { name: 'Defeat' })
     expect(alert).toHaveTextContent('all 4 are already in play')
-    await user.click(within(alert).getByRole('button', { name: 'Got it' }))
+    await user.click(within(alert).getByRole('button', { name: 'Stay on the board' }))
     expect(within(panel()).getByRole('button', { name: 'Add a 5th goblin: defeat' })).toBeDisabled()
 
     act(() => undo())

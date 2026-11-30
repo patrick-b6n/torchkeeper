@@ -188,7 +188,7 @@ describe('event alerts', () => {
     const alert = screen.getByRole('alertdialog', { name: 'Defeat' })
     expect(alert).toHaveTextContent('The torch reached the skull.')
     expect(game()).toMatchObject({ status: 'defeat', defeatCause: 'torch', torch: 20 })
-    await user.click(within(alert).getByRole('button', { name: 'Got it' }))
+    await user.click(within(alert).getByRole('button', { name: 'Stay on the board' }))
 
     expect(screen.getByRole('button', { name: 'End turn' })).toBeDisabled()
     expect(torchPanel()).toHaveTextContent('The game is over. Undo if it was a mistake.')

@@ -140,6 +140,24 @@ is disabled with the hint "Place an altar marker". Each altar space has its own 
 marker damaged most recently (then the last marker below 8). When every marker is at 0 the
 game is won (`status: 'victory'`) and a Victory alert appears; Undo takes it back.
 
+### End of game and history
+
+A game ends in **victory** (every boss marker at 0), or in **defeat** when the torch reaches the
+skull, a 5th goblin is needed, or the table picks **Dungeon exhausted** in the menu (Act 1
+only, with a confirmation; `exhaustDungeon` in `src/game/end.ts`). The Victory/Defeat alert's
+**See the result** opens the end screen (`src/screens/EndScreen.tsx`): the result, **Undo**
+(back into the game) and **New game**, then this game's stats from `summarizeGame`
+(`src/game/history.ts`). The finished game stays saved, so a reload lands on the end screen
+again and Undo still works.
+
+Finished games are kept under their own localStorage key, `torchkeeper.pastGames`
+(`src/store/history.ts`), apart from the game and its undo history. An entry is written when a
+game ends and removed again when Undo takes it back into play, so there is never more than one
+entry per game; a game abandoned with New game is not recorded. The History screen
+(`src/screens/HistoryScreen.tsx`) lists past games with their stats and the totals from
+`historyTotals`: games played, win rate, win rate per boss and the most played hero.
+**Clear history** asks first.
+
 ### Base path
 
 The app is served from `/` by default. GitHub Pages serves it from `/torchkeeper/`, so set `VITE_BASE` when you build:

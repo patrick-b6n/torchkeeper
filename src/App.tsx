@@ -4,7 +4,9 @@ import { AppHeader } from '@/components/AppHeader'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ArtSlot } from '@/components/theme/ArtSlot'
 import { useLocale } from '@/i18n/locale'
+import { EndScreen } from '@/screens/EndScreen'
 import { GameScreen } from '@/screens/GameScreen'
+import { HistoryScreen } from '@/screens/HistoryScreen'
 import { PlaceholderScreen } from '@/screens/PlaceholderScreen'
 import { SetupScreen } from '@/screens/SetupScreen'
 import { useUiStore } from '@/store/ui'
@@ -30,6 +32,10 @@ export default function App() {
           </Suspense>
         ) : view === 'game' ? (
           <GameScreen />
+        ) : view === 'end' ? (
+          <EndScreen />
+        ) : view === 'history' ? (
+          <HistoryScreen />
         ) : view === 'setup' || view === 'styleguide' ? (
           <SetupScreen />
         ) : (

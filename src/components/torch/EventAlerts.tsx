@@ -19,6 +19,7 @@ import { alertFeedback } from '@/lib/alertFeedback'
 import { m } from '@/paraglide/messages'
 import { undo, useGameStore } from '@/store/game'
 import { useSettingsStore } from '@/store/settings'
+import { useUiStore } from '@/store/ui'
 
 const TITLE: Record<GameAlertKind, () => string> = {
   goblin: m.alert_goblin_title,
@@ -218,12 +219,14 @@ function useNewAlerts(game: Game): string {
 export function EventAlerts({ game }: { game: Game }) {
   const applyQuietly = useGameStore((s) => s.applyQuietly)
   const apply = useGameStore((s) => s.apply)
+  const setView = useUiStore((s) => s.setView)
   const message = useNewAlerts(game)
   const alert = game.alerts[0]
   const goblinSlot = nextGoblin(game)
   const count = game.alerts.length
   const AlertIcon = alert ? ICON[alert.kind] : null
   const Body = alert ? BODY[alert.kind] : null
+  const ending = alert?.kind === 'defeat' || alert?.kind === 'victory'
 
   return (
     <>
@@ -243,9 +246,24 @@ export function EventAlerts({ game }: { game: Game }) {
             .filter(Boolean)
             .join(' · ')}
           onDismiss={() => applyQuietly((g) => dismissAlert(g, alert.id))}
-          dismissLabel={alert.kind === 'goblin' ? m.alert_goblin_skip() : undefined}
+          dismissLabel={
+            alert.kind === 'goblin' ? m.alert_goblin_skip() : ending ? m.end_stay() : undefined
+          }
           primaryAction={
-            alert.kind === 'goblin' ? (
+            ending ? (
+              // The game is over (#14): on to the end screen. Dismissing is quiet, so Undo
+              // there still takes back the move that ended the game.
+              <Button
+                size="lg"
+                className="w-full whitespace-normal"
+                onClick={() => {
+                  applyQuietly((g) => dismissAlert(g, alert.id))
+                  setView('end')
+                }}
+              >
+                {m.end_see_result()}
+              </Button>
+            ) : alert.kind === 'goblin' ? (
               <Button
                 size="lg"
                 className="w-full whitespace-normal"

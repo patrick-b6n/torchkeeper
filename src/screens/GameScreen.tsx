@@ -4,6 +4,7 @@ import { Panel } from '@/components/theme/Panel'
 import { EventAlerts } from '@/components/torch/EventAlerts'
 import { TorchPanel } from '@/components/torch/TorchPanel'
 import { Button } from '@/components/ui/button'
+import { isGameOver } from '@/game'
 import { m } from '@/paraglide/messages'
 import { useGame } from '@/store/game'
 import { useUiStore } from '@/store/ui'
@@ -48,6 +49,13 @@ export function GameScreen() {
       <div className="lg:landscape:sticky lg:landscape:top-16 lg:landscape:z-20 lg:landscape:-mx-4 lg:landscape:bg-stone-950/85 lg:landscape:px-4 lg:landscape:pt-1 lg:landscape:backdrop-blur-sm">
         <TorchPanel game={game} />
       </div>
+      {isGameOver(game) && game.alerts.length === 0 && (
+        // Back on the board after the game ended (#14): the way to the result stays in reach.
+        <output className="flex flex-wrap items-center justify-between gap-3 rounded-md border-2 border-torch-700 bg-stone-900/90 px-4 py-2 text-parchment-100">
+          <p className="text-lg font-semibold">{m.end_game_over()}</p>
+          <Button onClick={() => setView('end')}>{m.end_see_result()}</Button>
+        </output>
+      )}
       <HeroArea game={game} />
       <EnemyArea game={game} />
       <EventAlerts game={game} />

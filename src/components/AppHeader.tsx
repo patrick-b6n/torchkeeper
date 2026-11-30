@@ -4,11 +4,13 @@ import { useState } from 'react'
 
 import { NewGameDialog, UndoButton } from '@/components/game/GameControls'
 import { TorchIcon } from '@/components/icons/icons'
+import { ConfirmDialog } from '@/components/theme/ConfirmDialog'
 import { Button } from '@/components/ui/button'
+import { exhaustDungeon } from '@/game'
 import { cn } from '@/lib/utils'
 import { m } from '@/paraglide/messages'
 import { SCREEN_LABELS, SCREENS } from '@/screens/screens'
-import { useGame } from '@/store/game'
+import { useGame, useGameStore } from '@/store/game'
 import { useUiStore, type View } from '@/store/ui'
 
 const ITEM =
@@ -20,6 +22,10 @@ function AppMenu({ showStyleguide }: { showStyleguide: boolean }) {
   const setView = useUiStore((s) => s.setView)
   const game = useGame()
   const [confirmNew, setConfirmNew] = useState(false)
+  const [confirmExhausted, setConfirmExhausted] = useState(false)
+  const apply = useGameStore((s) => s.apply)
+  // Only in Act 1: the dungeon is fully explored and no Lair Door was found (#14).
+  const canExhaust = game?.status === 'playing' && game.act === 1
 
   const views: View[] = showStyleguide ? [...SCREENS, 'styleguide'] : [...SCREENS]
 
@@ -62,6 +68,12 @@ function AppMenu({ showStyleguide }: { showStyleguide: boolean }) {
             {game && (
               <>
                 <DropdownMenu.Separator className="my-1 h-0.5 bg-wood-900" />
+                {canExhaust && (
+                  <DropdownMenu.Item className={ITEM} onSelect={() => setConfirmExhausted(true)}>
+                    <span className="size-5" />
+                    {m.exhausted_menu()}
+                  </DropdownMenu.Item>
+                )}
                 <DropdownMenu.Item className={ITEM} onSelect={() => setConfirmNew(true)}>
                   <span className="size-5" />
                   {m.game_new()}
@@ -72,6 +84,19 @@ function AppMenu({ showStyleguide }: { showStyleguide: boolean }) {
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
       <NewGameDialog open={confirmNew} onOpenChange={setConfirmNew} />
+      <ConfirmDialog
+        open={confirmExhausted}
+        onOpenChange={setConfirmExhausted}
+        title={m.exhausted_confirm_title()}
+        confirmLabel={m.exhausted_confirm_action()}
+        tone="destructive"
+        onConfirm={() => {
+          apply((g) => exhaustDungeon(g, { now: Date.now() }))
+          setView('end')
+        }}
+      >
+        {m.exhausted_confirm_body()}
+      </ConfirmDialog>
     </>
   )
 }

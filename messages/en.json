@@ -324,5 +324,87 @@
   "boss_announce_marker": "{boss}: marker {number} at {value}.",
   "boss_announce_altar_on": "Altar marker placed on {space}.",
   "boss_announce_altar_off": "Altar marker removed from {space}.",
-  "boss_announce_enter": "The heroes enter the Lair. {boss} awaits."
+  "boss_announce_enter": "The heroes enter the Lair. {boss} awaits.",
+  "end_see_result": "See the result",
+  "end_stay": "Stay on the board",
+  "end_game_over": "The game is over.",
+  "end_undo_hint": "Tapped by mistake? Undo takes the last action back and returns to the game.",
+  "end_cause_victory": "Boss defeated",
+  "end_cause_torch": "The torch reached the skull",
+  "end_cause_goblins": "A 5th goblin was needed",
+  "end_cause_exhausted": "Dungeon exhausted",
+  "end_stats_title": "This game",
+  "end_stat_result": "Result",
+  "end_stat_heroes": "Heroes",
+  "end_stat_boss": "Boss",
+  "end_boss_none": "Lair not reached",
+  "end_stat_play_time": "Play time",
+  "end_duration_hm": "{hours} h {minutes} min",
+  "end_duration_m": "{minutes} min",
+  "end_duration_short": "under 1 min",
+  "end_stat_turns": "Turns played",
+  "end_stat_torch": "Torch closest to the skull",
+  "end_torch_reached": "Reached the skull",
+  "end_torch_steps": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 step away",
+        "countPlural=*": "{count} steps away"
+      }
+    }
+  ],
+  "end_stat_minions": "Minions killed",
+  "end_stat_goblins": "Goblins killed",
+  "end_heroes_title": "Heroes",
+  "end_heroes_caption": "Per hero: damage taken, Focus spent and times knocked out",
+  "end_col_hero": "Hero",
+  "end_col_damage": "Damage taken",
+  "end_col_focus": "Focus spent",
+  "end_col_knockouts": "Knocked out",
+  "end_player": "Player: {name}",
+  "end_none": "No game has finished yet.",
+  "end_running": "The game is still running.",
+  "end_back_to_game": "Back to the game",
+  "end_open_history": "Show history",
+  "exhausted_menu": "Dungeon exhausted",
+  "exhausted_confirm_title": "Dungeon exhausted?",
+  "exhausted_confirm_body": "Every room is explored and no Lair Door was found. The game ends in defeat. Undo on the end screen takes it back.",
+  "exhausted_confirm_action": "End in defeat",
+  "history_totals_title": "Totals",
+  "history_played": "Games played",
+  "history_win_rate": "Win rate",
+  "history_rate_of": "{rate} ({wins} of {played})",
+  "history_per_boss": "Win rate per boss",
+  "history_lost_before_lair": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Lost before the Lair: 1 game",
+        "countPlural=*": "Lost before the Lair: {count} games"
+      }
+    }
+  ],
+  "history_no_boss": "No game has reached the Lair yet.",
+  "history_most_played": "Most played hero",
+  "history_most_played_value": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{names} (1 game)",
+        "countPlural=*": "{names} ({count} games)"
+      }
+    }
+  ],
+  "history_games_title": "Past games",
+  "history_empty": "No finished games yet. Finished games appear here.",
+  "history_details": "Details",
+  "history_clear": "Clear history",
+  "history_clear_confirm_title": "Clear the history?",
+  "history_clear_confirm_body": "All finished games and their totals will be deleted. This cannot be undone.",
+  "history_clear_confirm_action": "Delete history",
+  "history_cleared": "History cleared."
 }
