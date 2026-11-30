@@ -1,5 +1,6 @@
 import { useId } from 'react'
 
+import { EquipmentButton } from '@/components/equipment/EquipmentDialog'
 import { FocusIcon, HeartIcon, SkullIcon } from '@/components/icons/icons'
 import { ArtSlot } from '@/components/theme/ArtSlot'
 import { Counter } from '@/components/theme/Counter'
@@ -26,7 +27,8 @@ const step = (next: number, current: number): 1 | -1 => (next > current ? 1 : -1
 
 /**
  * One hero at the table: art, name, class and player, Health and Focus counters with a
- * numbered track, Rest, the read-only stats and the ability reminder. Every button is one
+ * numbered track, Rest, the equipment button (#9), the read-only stats and the ability
+ * reminder. Every button is one
  * undo step. Value changes are announced by `HeroArea`, which knows the hero's name.
  */
 export function HeroPanel({ hero }: { hero: HeroState }) {
@@ -111,19 +113,22 @@ export function HeroPanel({ hero }: { hero: HeroState }) {
         </div>
 
         <div className="flex flex-col gap-2 @md:flex-row @md:items-center @md:gap-4">
-          <Button
-            variant="wood"
-            className="h-auto min-h-tap flex-col gap-0 py-1 @md:min-w-48"
-            disabled={!canRest(hero)}
-            onClick={() => apply((g) => restHero(g, hero.seat))}
-          >
-            <span className="font-banner text-xl font-bold tracking-wide uppercase">
-              {m.hero_rest()}
-            </span>
-            <span className="text-sm font-normal">
-              {m.hero_rest_gain({ health: REST.health, focus: REST.focus })}
-            </span>
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="wood"
+              className="h-auto min-h-tap min-w-0 flex-1 flex-col gap-0 px-2 py-1 @md:min-w-48"
+              disabled={!canRest(hero)}
+              onClick={() => apply((g) => restHero(g, hero.seat))}
+            >
+              <span className="font-banner text-xl font-bold tracking-wide uppercase">
+                {m.hero_rest()}
+              </span>
+              <span className="text-sm font-normal">
+                {m.hero_rest_gain({ health: REST.health, focus: REST.focus })}
+              </span>
+            </Button>
+            <EquipmentButton hero={hero} />
+          </div>
           <HeroStats hero={view} />
         </div>
 

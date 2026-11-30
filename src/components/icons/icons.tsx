@@ -248,3 +248,21 @@ export function SpellSlotIcon(props: IconProps) {
     </SvgIcon>
   )
 }
+
+/** Equipment: a leather satchel with a buckled flap (the hero's gear). */
+export function SatchelIcon(props: IconProps) {
+  return (
+    <SvgIcon {...props}>
+      <path d="M11 9V6.5a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 1 21 6.5V9" strokeWidth={2.2} />
+      <path
+        d="M4.5 12a3 3 0 0 1 3-3h17a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3h-17a3 3 0 0 1-3-3V12Z"
+        fill="#9a5f33"
+      />
+      <path
+        d="M4.5 12a3 3 0 0 1 3-3h17a3 3 0 0 1 3 3v4.5c-3.5 1.5-7.5 2-11.5 2s-8-.5-11.5-2V12Z"
+        fill="#c07a43"
+      />
+      <path d="M13.5 16.5h5v5h-5z" fill="#e7b43c" strokeWidth={1.6} />
+    </SvgIcon>
+  )
+}

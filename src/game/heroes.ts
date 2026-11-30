@@ -3,7 +3,7 @@ import { REST } from '@/data'
 import type { Game, HeroState } from './types'
 import { clamp } from './util'
 
-function updateHero(game: Game, seat: number, fn: (hero: HeroState) => HeroState): Game {
+export function updateHero(game: Game, seat: number, fn: (hero: HeroState) => HeroState): Game {
   const hero = game.heroes.find((h) => h.seat === seat)
   if (!hero) return game
   const next = fn(hero)

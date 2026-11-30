@@ -13,6 +13,19 @@ export {
   isUnconscious,
   restHero,
 } from './heroes'
+export {
+  cardSlotType,
+  CUSTOM_ITEM_MAX_LENGTH,
+  discardItem,
+  EQUIPMENT_SLOT_TYPES,
+  equipItem,
+  equippedCount,
+  findCard,
+  legendarySets,
+  swapHands,
+  type CardLocation,
+  type LegendarySetProgress,
+} from './equipment'
 export { addMinion, changeMinionHealth, isLairOpen, minionsInPlay } from './minions'
 export {
   activeTorchLayout,

@@ -85,6 +85,18 @@ change with the hero's name in one polite live region, Undo included. Layout: on
 phone, two from 640 px, all heroes side by side from 1024 px; inside a wide panel the counters
 sit side by side (container query).
 
+### Equipment
+
+Each hero panel has a satchel button next to Rest (count of filled slots, ★ while a set bonus
+applies), so the panel doesn't grow. It opens a dialog (`src/components/equipment/`) with
+2 Hand, 1 Garb, 2 Trinket and 2 Spell slots. Hand slot `i` sits on mat entry `i`: tapping the
+empty slot under an entry equips loot over it, and the covered entry stays visible, greyed out
+and struck through with a "Covered" label. Tapping an empty slot opens the picker: only cards of
+that slot type, each card once per game (held cards are disabled with the holder's name), plus
+a free-text custom item. Discard, Replace and Switch hands are one undo step each. Legendary set
+badges ("Bear 2/4 · Melee attacks +1.") are reminders only; no stat changes. Rules live in
+`src/game/equipment.ts` (`equipItem`, `discardItem`, `swapHands`, `findCard`, `legendarySets`).
+
 ### Base path
 
 The app is served from `/` by default. GitHub Pages serves it from `/torchkeeper/`, so set `VITE_BASE` when you build:

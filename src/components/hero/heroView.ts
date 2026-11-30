@@ -1,3 +1,4 @@
+import { describeEquipmentChanges } from '@/components/equipment/equipmentView'
 import { CUSTOM_HERO_ART } from '@/components/setup/heroInfo'
 import { heroById, type DicePool, type HeroAbility } from '@/data'
 import type { HeroState } from '@/game'
@@ -51,7 +52,8 @@ export function heroName(hero: HeroState): string {
 
 /**
  * What changed between two renders of the heroes, as one sentence for screen readers:
- * new Health / Focus values (with the maximum) and falling unconscious or waking up.
+ * new Health / Focus values (with the maximum), falling unconscious or waking up, and
+ * equipped or discarded cards.
  * Empty when nothing a player would notice changed. Heroes are matched by seat.
  */
 export function describeHeroChanges(
@@ -71,6 +73,7 @@ export function describeHeroChanges(
     }
     if (before.health > 0 && hero.health === 0) parts.push(m.hero_announce_unconscious({ name }))
     if (before.health === 0 && hero.health > 0) parts.push(m.hero_announce_awake({ name }))
+    parts.push(...describeEquipmentChanges(name, before, hero))
   }
   return parts.join(' ')
 }
