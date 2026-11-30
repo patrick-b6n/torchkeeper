@@ -39,6 +39,19 @@ export {
   type TorchMove,
 } from './events'
 export {
+  canUncoverAltar,
+  damageBoss,
+  enterLair,
+  healBoss,
+  healTarget,
+  isAltarCovered,
+  isBossBlocked,
+  isBossDefeated,
+  isMarkerBlocked,
+  nextBossMarker,
+  setAltarCovered,
+} from './boss'
+export {
   addMinion,
   changeMinionHealth,
   CUSTOM_MINION_NAME_MAX_LENGTH,

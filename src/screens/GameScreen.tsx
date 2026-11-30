@@ -1,5 +1,3 @@
-import { lazy, Suspense } from 'react'
-
 import { EnemyArea } from '@/components/enemies/EnemyArea'
 import { HeroArea } from '@/components/hero/HeroArea'
 import { Panel } from '@/components/theme/Panel'
@@ -11,9 +9,6 @@ import { useGame } from '@/store/game'
 import { useUiStore } from '@/store/ui'
 
 import { SCREEN_LABELS } from './screens'
-
-// Dev-only stand-in for Enter the Lair until the boss panel lands (#13).
-const StoreSandbox = import.meta.env.DEV ? lazy(() => import('./dev/StoreSandbox')) : null
 
 /**
  * The running game. Layout (#10), kept by #11–#13:
@@ -55,11 +50,6 @@ export function GameScreen() {
       </div>
       <HeroArea game={game} />
       <EnemyArea game={game} />
-      {StoreSandbox && (
-        <Suspense fallback={null}>
-          <StoreSandbox />
-        </Suspense>
-      )}
       <EventAlerts game={game} />
     </div>
   )

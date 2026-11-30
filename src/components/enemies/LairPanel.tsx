@@ -11,14 +11,14 @@ import { m } from '@/paraglide/messages'
  * fills one. Filled and empty slots differ in shape too (solid heart vs dashed outline),
  * and the count is written out, so colour is never the only signal.
  *
- * "Enter the Lair" is enabled and highlighted once every slot is filled. #13 gives it its
- * action (`onEnter`); until then the button only shows that the Lair is open.
+ * "Enter the Lair" is enabled and highlighted once every slot is filled (while the game is
+ * running). `onEnter` opens the boss picker (#13).
  */
 export function LairPanel({ game, onEnter }: { game: Game; onEnter?: () => void }) {
   if (game.act !== 1) return null
   const slots = lairHeartSlots(game.heroCount)
   const filled = Math.min(game.lairFilled, slots)
-  const open = isLairOpen(game)
+  const open = isLairOpen(game) && game.status === 'playing'
   const progress = m.lair_progress({ filled, slots })
 
   return (
@@ -51,7 +51,7 @@ export function LairPanel({ game, onEnter }: { game: Game; onEnter?: () => void 
       </ol>
       <p className="font-banner text-xl font-bold text-parchment-50">{progress}</p>
       <p className="text-sm text-parchment-300">
-        {open ? m.lair_ready() : `${m.lair_hint()} ${m.lair_locked()}`}
+        {isLairOpen(game) ? m.lair_ready() : `${m.lair_hint()} ${m.lair_locked()}`}
       </p>
       <Button
         size="lg"

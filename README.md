@@ -125,6 +125,21 @@ goblins); Undo takes it back. The Enemy Action alert lists the goblins in play w
 behaviour. Rules: `addGoblin`, `nextGoblin`, `killGoblin`, `resolveGoblinEncounter` in
 `src/game/events.ts`.
 
+### Act 2: the Lair and the boss
+
+**Enter the Lair** (enabled once every Lair heart slot is filled) opens the boss picker with
+the 6 bosses. Picking one is a single undo step (`enterLair` in `src/game/boss.ts`): the torch
+track switches to Act 2, the torch goes to the start space for the hero count (no events),
+and one boss marker per hero is placed on 8. The boss panel (`BossPanel.tsx`) then heads the
+wide enemy column: art slot, Speed, Defense, the melee/missile/spell counter-attacks, the Enemy
+Action and torch-die abilities, and the 0–8 health track with the altar spaces and every
+numbered marker. **−1** damages the first marker with Health left that isn't stopped by an
+uncovered altar (`v − 1` is an altar without an altar marker); when every marker is stopped it
+is disabled with the hint "Place an altar marker". Each altar space has its own toggle,
+"Altar marker placed"; it can't be taken off once a marker has passed it. **+1** heals the
+marker damaged most recently (then the last marker below 8). When every marker is at 0 the
+game is won (`status: 'victory'`) and a Victory alert appears; Undo takes it back.
+
 ### Base path
 
 The app is served from `/` by default. GitHub Pages serves it from `/torchkeeper/`, so set `VITE_BASE` when you build:

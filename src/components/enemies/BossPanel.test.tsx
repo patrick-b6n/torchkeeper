@@ -1,0 +1,116 @@
+import { act, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+
+import App from '@/App'
+import { TORCH_LAYOUTS } from '@/data'
+import { startSpace } from '@/game'
+import { undo, useGameStore } from '@/store/game'
+import { useUiStore } from '@/store/ui'
+
+const TWO = { seats: [{ heroId: 'sir-lanon' }, { heroId: 'wyn' }] }
+
+/** A 2-hero game in Act 1 with the torch at 12 and every Lair slot filled. */
+function start() {
+  act(() => {
+    useGameStore.getState().startGame(TWO)
+    useGameStore.getState().applyQuietly((g) => ({ ...g, torch: 12, lairFilled: 2 }))
+    useUiStore.getState().setView('game')
+  })
+}
+
+const game = () => useGameStore.getState().game!
+const steps = () => useGameStore.temporal.getState().pastStates.length
+const boss = () => screen.getByRole('region', { name: 'Dragon' })
+const damage = () => within(boss()).getByRole('button', { name: 'Boss −1 Health' })
+const heal = () => within(boss()).getByRole('button', { name: 'Boss +1 Health' })
+
+async function enter(user: ReturnType<typeof userEvent.setup>, name = /^Dragon/) {
+  await user.click(screen.getByRole('button', { name: 'Enter the Lair' }))
+  const dialog = await screen.findByRole('dialog', { name: 'Enter the Lair: which boss?' })
+  await user.click(within(dialog).getByRole('button', { name }))
+}
+
+afterEach(() => {
+  act(() => {
+    useGameStore.getState().clearGame()
+    useUiStore.getState().setView('setup')
+  })
+  localStorage.clear()
+})
+
+describe('boss panel', () => {
+  it('Enter the Lair offers the 6 bosses and enters Act 2 in one undo step', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    start()
+    await user.click(screen.getByRole('button', { name: 'Enter the Lair' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Enter the Lair: which boss?' })
+    expect(within(dialog).getAllByRole('button', { name: /Altars on/ })).toHaveLength(6)
+    await user.click(within(dialog).getByRole('button', { name: /^Dragon/ }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(game()).toMatchObject({ act: 2, torch: startSpace(TORCH_LAYOUTS[2], 2) })
+    expect(game().boss).toMatchObject({ id: 'dragon', markers: [8, 8] })
+    expect(steps()).toBe(1)
+    expect(screen.queryByRole('region', { name: 'Lair' })).not.toBeInTheDocument()
+    expect(boss()).toHaveTextContent('Health 16 of 16')
+    expect(boss()).toHaveTextContent('MeleeAttack +4')
+    expect(boss()).toHaveTextContent('Spell−2 Focus')
+    expect(boss()).toHaveTextContent('Inferno:')
+    expect(boss()).toHaveTextContent('Scorch:')
+    expect(screen.getByRole('heading', { name: 'Dragon' })).toHaveFocus()
+
+    act(() => undo())
+    expect(game()).toMatchObject({ act: 1, torch: 12, boss: null })
+    expect(screen.getByRole('button', { name: 'Enter the Lair' })).toBeEnabled()
+  })
+
+  it('−1 stops at the uncovered altar until its altar marker is placed', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    start()
+    await enter(user)
+
+    for (let i = 0; i < 8; i++) await user.click(damage())
+    expect(game().boss!.markers).toEqual([4, 4])
+    expect(damage()).toBeDisabled()
+    expect(damage()).toHaveAccessibleDescription(/^Place an altar marker/)
+
+    const toggle = within(boss()).getByRole('button', { name: 'Altar marker placed on 3' })
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(damage()).toBeEnabled()
+
+    await user.click(damage())
+    expect(game().boss!.markers).toEqual([3, 4])
+    expect(screen.getByText('Dragon: marker 1 at 3.')).toBeInTheDocument()
+    // A marker stands on the altar now, so the altar marker can't be taken off.
+    expect(toggle).toBeDisabled()
+
+    await user.click(heal())
+    expect(game().boss!.markers).toEqual([4, 4])
+    expect(toggle).toBeEnabled()
+  })
+
+  it('the last hit wins the game and shows the victory alert; Undo takes it back', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    start()
+    await enter(user)
+    act(() =>
+      useGameStore
+        .getState()
+        .applyQuietly((g) => ({ ...g, boss: { ...g.boss!, markers: [0, 1], coveredAltars: [3] } })),
+    )
+    await user.click(damage())
+    expect(game().status).toBe('victory')
+    const alert = await screen.findByRole('alertdialog')
+    expect(alert).toHaveTextContent('Victory')
+    expect(alert).toHaveTextContent('Dragon is defeated')
+
+    await user.click(within(alert).getByRole('button', { name: 'Undo' }))
+    expect(game().status).toBe('playing')
+    expect(game().boss!.markers).toEqual([0, 1])
+  })
+})

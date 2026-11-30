@@ -1,4 +1,4 @@
-import { Undo2 } from 'lucide-react'
+import { Trophy, Undo2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { EnemyActionIcon, GoblinIcon, SkullIcon, TorchIcon } from '@/components/icons/icons'
@@ -25,6 +25,7 @@ const TITLE: Record<GameAlertKind, () => string> = {
   enemy: m.alert_enemy_title,
   torchDie: m.alert_torch_die_title,
   defeat: m.alert_defeat_title,
+  victory: m.alert_victory_title,
 }
 
 const TONE: Record<GameAlertKind, BannerTone> = {
@@ -32,6 +33,7 @@ const TONE: Record<GameAlertKind, BannerTone> = {
   enemy: 'red',
   torchDie: 'ochre',
   defeat: 'stone',
+  victory: 'ochre',
 }
 
 function GoblinAlertIcon({ game }: { game: Game }) {
@@ -44,6 +46,7 @@ const ICON: Record<GameAlertKind, (props: { game: Game }) => ReactNode> = {
   enemy: () => <EnemyActionIcon />,
   torchDie: () => <TorchIcon />,
   defeat: () => <SkullIcon />,
+  victory: () => <Trophy className="text-torch-300" />,
 }
 
 function GoblinBody({ game }: { game: Game }) {
@@ -171,11 +174,17 @@ function DefeatBody({ game }: { game: Game }) {
   return <p>{text}</p>
 }
 
+function VictoryBody({ game }: { game: Game }) {
+  const boss = game.boss ? bossById(game.boss.id) : undefined
+  return <p>{m.alert_victory_body({ boss: boss ? localized(boss.name) : '' })}</p>
+}
+
 const BODY: Record<GameAlertKind, (props: { game: Game }) => ReactNode> = {
   goblin: GoblinBody,
   enemy: EnemyBody,
   torchDie: TorchDieBody,
   defeat: DefeatBody,
+  victory: VictoryBody,
 }
 
 /**
@@ -227,7 +236,9 @@ export function EventAlerts({ game }: { game: Game }) {
           icon={<AlertIcon game={game} />}
           badge={[
             count > 1 ? m.alert_queue({ index: 1, count }) : '',
-            alert.kind === 'defeat' ? '' : m.alert_space({ number: alert.space + 1 }),
+            alert.kind === 'defeat' || alert.kind === 'victory'
+              ? ''
+              : m.alert_space({ number: alert.space + 1 }),
           ]
             .filter(Boolean)
             .join(' · ')}

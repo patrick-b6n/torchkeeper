@@ -27,7 +27,8 @@ export function torchEvents(layout: TorchLayout, from: number, to: number): Torc
   )
 }
 
-function pushAlert(game: Game, kind: GameAlertKind, space: number): Game {
+/** Queues an alert (shared by the torch events and the boss victory, #13). */
+export function pushAlert(game: Game, kind: GameAlertKind, space: number): Game {
   const alert: GameAlert = { id: game.seq, kind, space }
   return { ...game, alerts: [...game.alerts, alert], seq: game.seq + 1 }
 }

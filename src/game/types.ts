@@ -90,8 +90,9 @@ export interface BossState {
  * - `enemy`: Enemy Action space.
  * - `torchDie`: the boss's torch-die ability (Act 2, before the torch moves).
  * - `defeat`: the game was just lost; `Game.defeatCause` says why.
+ * - `victory`: every boss marker reached 0 (#13).
  */
-export type GameAlertKind = 'goblin' | 'enemy' | 'torchDie' | 'defeat'
+export type GameAlertKind = 'goblin' | 'enemy' | 'torchDie' | 'defeat' | 'victory'
 
 /** An event card that must be dismissed (#10). Queued in the order the torch hit the spaces. */
 export interface GameAlert {
