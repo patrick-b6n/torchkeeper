@@ -58,6 +58,11 @@ const TEXT_PAIRS: [string, string][] = [
 // Large text (counter values, 24px+ banners) and UI parts such as focus rings need 3:1.
 const LARGE_PAIRS: [string, string][] = [
   ['torch-700', 'parchment-100'],
+  // Button labels are 20px bold: large text. Checked against the lighter top of each face.
+  ['#ffffff', 'torch-600'],
+  ['#ffffff', 'health-light'],
+  ['parchment-50', 'stone-600'],
+  ['parchment-50', 'wood-600'],
 
   ['torch-300', 'stone-950'],
   // The focus ring is yellow with a dark halo; the halo carries it on parchment.

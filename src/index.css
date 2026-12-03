@@ -21,6 +21,7 @@
   --stone-900: #1c1612;
   --stone-800: #2a221c;
   --stone-700: #3d332a;
+  --stone-600: #5a4e43;
   --stone-500: #75695c;
   --stone-300: #b8ab98;
   --parchment-50: #f8eed6;
@@ -31,10 +32,14 @@
   --ink-muted: #5c4630;
   --torch-300: #ffd27a;
   --torch-500: #f2952e;
+  --torch-600: #cf6a22;
   --torch-700: #b4541a;
+  --torch-800: #9a4214;
   --ember: #1d1006;
   --wood-500: #7a5230;
+  --wood-600: #6b4c32;
   --wood-700: #4e321d;
+  --wood-800: #3b2a1c;
   --wood-900: #2e1d11;
   --iron-500: #5d636b;
   --iron-700: #383c42;
@@ -42,6 +47,7 @@
   --shadow-blue: #1e3352;
 
   /* Game colours. Never the only signal: always paired with an icon, number or text. */
+  --health-light: #e2463d;
   --health: #cc2f28;
   --health-dark: #9e1f1a;
   --focus: #4fae4a;
@@ -117,6 +123,7 @@
   --color-stone-900: var(--stone-900);
   --color-stone-800: var(--stone-800);
   --color-stone-700: var(--stone-700);
+  --color-stone-600: var(--stone-600);
   --color-stone-500: var(--stone-500);
   --color-stone-300: var(--stone-300);
   --color-parchment-50: var(--parchment-50);
@@ -127,15 +134,20 @@
   --color-ink-muted: var(--ink-muted);
   --color-torch-300: var(--torch-300);
   --color-torch-500: var(--torch-500);
+  --color-torch-600: var(--torch-600);
   --color-torch-700: var(--torch-700);
+  --color-torch-800: var(--torch-800);
   --color-ember: var(--ember);
   --color-wood-500: var(--wood-500);
+  --color-wood-600: var(--wood-600);
   --color-wood-700: var(--wood-700);
+  --color-wood-800: var(--wood-800);
   --color-wood-900: var(--wood-900);
   --color-iron-500: var(--iron-500);
   --color-iron-700: var(--iron-700);
   --color-shadow-teal: var(--shadow-teal);
   --color-shadow-blue: var(--shadow-blue);
+  --color-health-light: var(--health-light);
   --color-health: var(--health);
   --color-health-dark: var(--health-dark);
   --color-focus: var(--focus);

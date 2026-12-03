@@ -6,7 +6,7 @@ import { m } from '@/paraglide/messages'
 
 const FILLED = {
   health:
-    'bg-linear-to-b from-[#e2463d] to-health-dark shadow-[inset_0_2px_0_rgb(255_255_255/0.25)]',
+    'bg-linear-to-b from-health-light to-health-dark shadow-[inset_0_2px_0_rgb(255_255_255/0.25)]',
   focus: 'bg-linear-to-b from-focus to-focus-dark shadow-[inset_0_2px_0_rgb(255_255_255/0.25)]',
 } as const
 
