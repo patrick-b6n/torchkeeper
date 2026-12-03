@@ -49,7 +49,7 @@ sides on a phone in portrait, so keep its centre interesting and its edges quiet
 | ---------------------------------------- | ----- | ----------- | ------------------------------------- |
 | `background.webp`                        | 16:9  | 1920 × 1080 | Behind every screen                   |
 | `panel-frame.webp`                       | 1:1   | 512 × 512   | The wooden frame around framed panels |
-| `hero-<id>.webp` (8 + `hero-custom`)     | 1:1   | 512 × 512   | Setup hero cards, hero panels         |
+| `hero-<id>.webp` (8)                     | 1:1   | 512 × 512   | Setup hero cards, hero panels         |
 | `minion-<id>.webp` (8 + `minion-custom`) | 1:1   | 512 × 512   | Minion picker, minion area            |
 | `boss-<id>.webp` (6)                     | 1:1   | 512 × 512   | Boss picker, boss panel               |
 | `goblin-1.webp` … `goblin-4.webp`        | 1:1   | 512 × 512   | Goblin panel                          |
@@ -101,8 +101,7 @@ to the panel's shape, so an even texture works better than a drawn frame.
 
 ## Heroes
 
-The eight heroes plus a generic picture for a custom hero. Each prompt is one archetype; the
-look is ours to invent.
+The eight heroes. Each prompt is one archetype; the look is ours to invent.
 
 ### `hero-ethairna`
 
@@ -167,14 +166,6 @@ look is ours to invent.
 > Lean elf ranger with long dark hair tied back and pointed ears, a moss-green cloak and light
 > leather armour, drawing an arrow on a carved longbow, a quiver of fletched arrows over the
 > shoulder, alert eyes focused past the viewer.
-
-### `hero-custom`
-
-- **File:** `public/art/hero-custom.webp` · 1:1 · 512 × 512 · WebP under 200 KB
-
-> Anonymous adventurer in a deep hooded travelling cloak, face hidden in shadow, holding up a
-> burning torch that lights the edge of the hood, a pack and a coil of rope on the back. No
-> visible race or gender, so it can stand in for any hero.
 
 ## Minions
 
