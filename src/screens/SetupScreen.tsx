@@ -186,7 +186,7 @@ function SeatPanel({
             <>
               <span
                 aria-hidden
-                className="grid size-16 shrink-0 place-items-center rounded-[10px_7px_11px_6px] border-2 border-torch-700 bg-linear-to-b from-torch-300 to-torch-500 text-ember shadow-[inset_0_2px_0_rgb(255_255_255/0.45),0_3px_0_var(--torch-700)]"
+                className="grid size-16 shrink-0 place-items-center rounded-[10px_7px_11px_6px] border-2 border-torch-700 bg-linear-to-b from-torch-300 to-torch-500 bg-clip-padding text-ember"
               >
                 <Plus className="size-8" strokeWidth={3} />
               </span>
