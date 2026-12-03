@@ -177,4 +177,4 @@ In PowerShell: `$env:VITE_BASE='/torchkeeper/'; pnpm build`. You can also put `V
 
 ### Deployment
 
-Every push to `main` runs `.github/workflows/deploy.yml`: install, lint, format check, unit tests, build with `VITE_BASE=/torchkeeper/`, then deploy to GitHub Pages (source: GitHub Actions). The Playwright tests are not part of CI; run them locally.
+Every push to `main` runs `.github/workflows/deploy.yml`: install, lint, format check, unit tests, build with `VITE_BASE=/torchkeeper/`, then deploy to GitHub Pages (source: GitHub Actions). `.github/workflows/e2e.yml` runs the Playwright tests on the same pushes, as a separate workflow, so a failing e2e run never holds back the deploy; a failed run uploads the Playwright report as an artifact.
