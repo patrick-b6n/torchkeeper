@@ -11,6 +11,7 @@ import {
 } from '@/game'
 
 import { useGameStore } from './game'
+import { activePlayTime } from './playClock'
 
 /**
  * localStorage key of the finished games (#14). Separate from the game and its undo history
@@ -77,7 +78,7 @@ function syncHistory(game: Game | null, before: Game | null) {
   if (!game || game === before) return
   const history = useHistoryStore.getState()
   const wasOver = before !== null && before.id === game.id && isGameOver(before)
-  const entry = summarizeGame(game)
+  const entry = summarizeGame(game, activePlayTime(game.id))
   if (entry) {
     const existing = history.games.find((g) => g.id === game.id)
     const changed = !existing || JSON.stringify(existing) !== JSON.stringify(entry)

@@ -37,7 +37,9 @@ export function resultLabel(entry: Pick<FinishedGame, 'result'>): string {
 }
 
 /** "1 h 23 min", "45 min" or "under 1 min". */
-export function formatPlayTime(entry: Pick<FinishedGame, 'startedAt' | 'endedAt'>): string {
+export function formatPlayTime(
+  entry: Pick<FinishedGame, 'startedAt' | 'endedAt' | 'activeMs'>,
+): string {
   const minutes = Math.floor(playTime(entry) / 60_000)
   if (minutes < 1) return m.end_duration_short()
   if (minutes < 60) return m.end_duration_m({ minutes })

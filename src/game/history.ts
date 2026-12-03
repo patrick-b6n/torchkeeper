@@ -26,6 +26,11 @@ export interface FinishedGame {
   readonly id: string
   readonly startedAt: number
   readonly endedAt: number
+  /**
+   * Milliseconds the game was played with the app visible (#22). Missing for games recorded
+   * before it was tracked; their play time is wall-clock time.
+   */
+  readonly activeMs?: number
   readonly result: 'victory' | 'defeat'
   readonly cause: DefeatCause | null
   /** The act the game ended in. */
@@ -45,13 +50,17 @@ export interface FinishedGame {
 /** Version of the saved history shape. */
 export const FINISHED_GAME_SCHEMA_VERSION = 1
 
-/** The stats of a finished game; `null` while it is still being played. */
-export function summarizeGame(game: Game): FinishedGame | null {
+/**
+ * The stats of a finished game; `null` while it is still being played. `activeMs` is its
+ * active play time from the play clock, or `null` when that isn't known.
+ */
+export function summarizeGame(game: Game, activeMs: number | null = null): FinishedGame | null {
   if (!isGameOver(game)) return null
   return {
     id: game.id,
     startedAt: game.startedAt,
     endedAt: game.endedAt ?? game.startedAt,
+    ...(activeMs === null ? {} : { activeMs }),
     result: game.status === 'victory' ? 'victory' : 'defeat',
     cause: game.status === 'defeat' ? game.defeatCause : null,
     act: game.act,
@@ -74,9 +83,12 @@ export function summarizeGame(game: Game): FinishedGame | null {
   }
 }
 
-/** Play time in milliseconds: from Start on the setup screen to the end. */
-export function playTime(entry: Pick<FinishedGame, 'startedAt' | 'endedAt'>): number {
-  return Math.max(0, entry.endedAt - entry.startedAt)
+/**
+ * Play time in milliseconds: the active play time where it was tracked (#22), otherwise
+ * from Start on the setup screen to the end.
+ */
+export function playTime(entry: Pick<FinishedGame, 'startedAt' | 'endedAt' | 'activeMs'>): number {
+  return entry.activeMs ?? Math.max(0, entry.endedAt - entry.startedAt)
 }
 
 /** Identifies a hero across games: a base hero by id, a custom hero by name. */
@@ -175,6 +187,7 @@ export function isFinishedGame(value: unknown): value is FinishedGame {
     typeof value.id === 'string' &&
     typeof value.startedAt === 'number' &&
     typeof value.endedAt === 'number' &&
+    (value.activeMs === undefined || isCount(value.activeMs)) &&
     (value.result === 'victory' || value.result === 'defeat') &&
     (value.act === 1 || value.act === 2) &&
     (typeof value.bossId === 'string' || value.bossId === null) &&

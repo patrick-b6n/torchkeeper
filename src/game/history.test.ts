@@ -147,6 +147,10 @@ describe('summarizeGame', () => {
   it('produces a valid history entry', () => {
     expect(isFinishedGame(summarizeGame(exhaustDungeon(newGame(), NOW)))).toBe(true)
     expect(isFinishedGame({ id: 'broken' })).toBe(false)
+    const tracked = summarizeGame(exhaustDungeon(newGame(), NOW), 42_000)
+    expect(tracked?.activeMs).toBe(42_000)
+    expect(isFinishedGame(tracked)).toBe(true)
+    expect(isFinishedGame({ ...tracked, activeMs: -1 })).toBe(false)
   })
 })
 
@@ -154,6 +158,11 @@ describe('playTime', () => {
   it('is the time from start to end, never negative', () => {
     expect(playTime({ startedAt: 1000, endedAt: 61_000 })).toBe(60_000)
     expect(playTime({ startedAt: 5000, endedAt: 1000 })).toBe(0)
+  })
+
+  it('is the active play time where it was tracked (#22)', () => {
+    expect(playTime({ startedAt: 1000, endedAt: 999_000, activeMs: 30_000 })).toBe(30_000)
+    expect(playTime({ startedAt: 1000, endedAt: 999_000, activeMs: 0 })).toBe(0)
   })
 })
 

@@ -11,6 +11,7 @@ import { summarizeGame } from '@/game'
 import { cn } from '@/lib/utils'
 import { m } from '@/paraglide/messages'
 import { undo, useCanUndo, useGame, useGameStore } from '@/store/game'
+import { useActivePlayTime } from '@/store/playClock'
 import { useUiStore } from '@/store/ui'
 
 import { SCREEN_LABELS } from './screens'
@@ -53,7 +54,8 @@ export function EndScreen() {
   const canUndo = useCanUndo()
   const stepsId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const entry = game ? summarizeGame(game) : null
+  const activeMs = useActivePlayTime(game?.id)
+  const entry = game ? summarizeGame(game, activeMs) : null
 
   // Arriving here is a big change of context: put screen-reader and keyboard focus on the result.
   useEffect(() => {

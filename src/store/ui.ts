@@ -5,6 +5,7 @@ import type { Screen } from '@/screens/screens'
 
 import { useGameStore } from './game'
 import { watchGameForHistory } from './history'
+import { watchPlayClock } from './playClock'
 
 /** The dev-only styleguide (#4) is a view too, but not a real screen. */
 export type View = Screen | 'styleguide'
@@ -30,6 +31,9 @@ export const useUiStore = create<UiState>()((set) => ({
   setView: (view) => set({ view }),
 }))
 
+// Play time counts only while the app is visible (#22). Before the history, so a game that
+// just ended is stopped before its entry is written.
+watchPlayClock()
 // Finished games are written to the history from the start (#14).
 watchGameForHistory()
 
