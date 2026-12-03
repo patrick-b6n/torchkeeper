@@ -66,7 +66,6 @@ describe('equipment dialog', () => {
 
     await user.click(within(d).getByRole('button', { name: /Hand 2 · Empty/ }))
     expect(within(dialog()).getByText('Choose Hand loot')).toBeInTheDocument()
-    expect(within(dialog()).getByText(/It will cover Healing Hands/)).toBeInTheDocument()
     // Only Hand loot is listed.
     expect(within(dialog()).queryByText('Elven Chain')).not.toBeInTheDocument()
     expect(within(dialog()).queryByText('Chain Lightning')).not.toBeInTheDocument()
@@ -89,7 +88,7 @@ describe('equipment dialog', () => {
     expect(steps()).toBe(3)
   })
 
-  it('disables cards another hero holds and says who has them', async () => {
+  it('leaves out cards another hero has equipped', async () => {
     const user = userEvent.setup()
     render(<App />)
     startGame()
@@ -100,25 +99,17 @@ describe('equipment dialog', () => {
 
     d = await openEquipment(user, 'Wyn Keleas')
     await user.click(within(d).getByRole('button', { name: /Spell 1 · Empty/ }))
-    const taken = within(dialog()).getByRole('button', { name: /^Chain Lightning/ })
-    expect(taken).toBeDisabled()
-    expect(taken).toHaveTextContent('Held by Sir Lanon')
+    expect(within(dialog()).queryByRole('button', { name: /^Chain Lightning/ })).toBeNull()
     expect(within(dialog()).getByRole('button', { name: /^Claw of Darkness/ })).toBeEnabled()
   })
 
-  it('takes a custom item, and it covers the mat entry', async () => {
+  it('offers only the cards, no free-text item', async () => {
     const user = userEvent.setup()
     render(<App />)
     startGame()
     const d = await openEquipment(user, 'Gerrund the Blue')
     await user.click(within(d).getByRole('button', { name: /Hand 1 · Empty/ }))
-    const add = within(dialog()).getByRole('button', { name: 'Equip' })
-    expect(add).toBeDisabled()
-    await user.type(within(dialog()).getByLabelText('Custom item'), 'Promo Blade')
-    await user.click(add)
-    expect(hero(2).equipment.hand[0]).toEqual({ kind: 'custom', name: 'Promo Blade' })
-    expect(within(dialog()).getByText('Promo Blade')).toBeInTheDocument()
-    expect(within(dialog()).getByText('Dagger')).toHaveClass('line-through')
+    expect(within(dialog()).queryByRole('textbox')).toBeNull()
   })
 
   it('shows legendary set badges as a reminder without changing stats', async () => {

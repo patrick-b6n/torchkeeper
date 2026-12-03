@@ -1,6 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { heroName } from '@/components/hero/heroView'
 import {
@@ -13,13 +13,11 @@ import {
   TrinketSlotIcon,
   type IconProps,
 } from '@/components/icons/icons'
-import { TextField } from '@/components/setup/TextField'
 import { Banner } from '@/components/theme/Banner'
 import { CloseButton } from '@/components/theme/CloseButton'
 import { Button } from '@/components/ui/button'
 import { EQUIPMENT_SLOTS } from '@/data'
 import {
-  CUSTOM_ITEM_MAX_LENGTH,
   discardItem,
   EQUIPMENT_SLOT_TYPES,
   equipItem,
@@ -181,9 +179,7 @@ function EquipmentDialogContent({ hero, name }: { hero: HeroState; name: string 
           {view.kind === 'pick' ? (
             <CardPicker
               game={game}
-              hero={hero}
               slot={view.slot}
-              index={view.index}
               onPick={(item) => equip(view.slot, view.index, item)}
             />
           ) : (
@@ -417,7 +413,7 @@ function FilledSlot({
   onDiscard: () => void
   onSwapHands: () => void
 }) {
-  const card = item.kind === 'card' ? cardView(item.id) : null
+  const card = cardView(item.id)
   const other = index === 0 ? 1 : 0
   return (
     <div
@@ -431,14 +427,7 @@ function FilledSlot({
       {card ? (
         <CardDetails card={card} />
       ) : (
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="font-banner text-xl leading-tight font-bold">
-            {item.kind === 'custom' ? item.name : ''}
-          </span>
-          <span className={cn(CHIP, 'bg-stone-700 text-parchment-50')}>
-            {m.equip_custom_badge()}
-          </span>
-        </span>
+        <span className="font-banner text-xl leading-tight font-bold">{item.id}</span>
       )}
       {slot === 'hand' && <MatEntry hero={hero} index={index} covered />}
       <span className="mt-1 flex flex-wrap gap-2">
@@ -466,83 +455,36 @@ function FilledSlot({
 
 function CardPicker({
   game,
-  hero,
   slot,
-  index,
   onPick,
 }: {
   game: Game | null
-  hero: HeroState
   slot: EquipmentSlotType
-  index: number
   onPick: (item: EquippedItem) => void
 }) {
-  const current = hero.equipment[slot][index]
-  const [custom, setCustom] = useState(current?.kind === 'custom' ? current.name : '')
-  const cards = cardsFor(slot)
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (custom.trim()) onPick({ kind: 'custom', name: custom })
-  }
+  // Each card exists once: a card any hero has equipped (this slot included) isn't offered.
+  const cards = cardsFor(slot).filter((card) => !game || !findCard(game, card.id))
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-base text-ink">
-        <span className="font-semibold">{slotName(slot, index)}</span>
-        {slot === 'hand' && <> · {m.equip_pick_covers({ entry: matEntryName(hero, index) })}</>}
-      </p>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {cards.map((card, i) => {
-          const where = game ? findCard(game, card.id) : null
-          const here = where?.seat === hero.seat && where.slot === slot && where.index === index
-          const holder =
-            where && !here ? game?.heroes.find((h) => h.seat === where.seat) : undefined
-          const note = here
-            ? m.equip_in_slot()
-            : holder
-              ? holder.seat === hero.seat
-                ? m.equip_held_here()
-                : m.equip_held_by({ name: heroName(holder) })
-              : null
-          return (
+      {cards.length === 0 ? (
+        <p className="text-base text-ink-muted">{m.equip_none_left()}</p>
+      ) : (
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {cards.map((card, i) => (
             <li key={card.id} className="min-w-0">
               <button
                 type="button"
                 className={TILE_BUTTON}
-                disabled={Boolean(holder)}
-                aria-pressed={here || undefined}
                 data-pick-first={i === 0 || undefined}
                 onClick={() => onPick({ kind: 'card', id: card.id })}
               >
                 <CardDetails card={card} />
-                {note && (
-                  <span className={cn(CHIP, 'self-start bg-stone-700 text-parchment-50')}>
-                    {note}
-                  </span>
-                )}
               </button>
             </li>
-          )
-        })}
-      </ul>
-      <form
-        onSubmit={submit}
-        className="flex flex-col gap-2 rounded-md border-2 border-dashed border-wood-900/40 p-3"
-      >
-        <p className="font-semibold text-ink">{m.equip_custom_title()}</p>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <TextField
-            label={m.equip_custom_name()}
-            value={custom}
-            onChange={setCustom}
-            maxLength={CUSTOM_ITEM_MAX_LENGTH}
-            className="flex-1"
-          />
-          <Button type="submit" disabled={!custom.trim()}>
-            {m.equip_custom_add()}
-          </Button>
-        </div>
-      </form>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

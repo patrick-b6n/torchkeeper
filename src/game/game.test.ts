@@ -349,4 +349,28 @@ describe('schema', () => {
       { spot: 3, goblinId: 'shooty' },
     ])
   })
+
+  it('a version 3 save loses its custom loot; the cards stay', () => {
+    const [first, ...rest] = game.heroes
+    const v3 = {
+      ...game,
+      heroes: [
+        {
+          ...first,
+          equipment: {
+            ...first!.equipment,
+            hand: [
+              { kind: 'custom', name: 'Promo Blade' },
+              { kind: 'card', id: 'crossbow' },
+            ],
+          },
+        },
+        ...rest,
+      ],
+    }
+    expect(migrateGame(v3, 3)?.heroes[0]?.equipment.hand).toEqual([
+      null,
+      { kind: 'card', id: 'crossbow' },
+    ])
+  })
 })

@@ -15,7 +15,6 @@ export {
 } from './heroes'
 export {
   cardSlotType,
-  CUSTOM_ITEM_MAX_LENGTH,
   discardItem,
   EQUIPMENT_SLOT_TYPES,
   equipItem,

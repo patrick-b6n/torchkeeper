@@ -16,10 +16,11 @@ export type DefeatCause = 'torch' | 'goblins' | 'exhausted'
 
 export type EquipmentSlotType = ItemType | 'spell'
 
-/** A card in an equipment slot: a loot or spell card from `@/data`, or a free-text fallback (#9). */
-export type EquippedItem =
-  | { readonly kind: 'card'; readonly id: string }
-  | { readonly kind: 'custom'; readonly name: string }
+/** A card in an equipment slot: a loot or spell card from `@/data` (#9). */
+export interface EquippedItem {
+  readonly kind: 'card'
+  readonly id: string
+}
 
 /**
  * Equipment slots per hero, sized by `EQUIPMENT_SLOTS` (2 hand, 1 garb, 2 trinket, 2 spell).

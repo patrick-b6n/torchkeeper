@@ -96,8 +96,7 @@ applies), so the panel doesn't grow. It opens a dialog (`src/components/equipmen
 2 Hand, 1 Garb, 2 Trinket and 2 Spell slots. Hand slot `i` sits on mat entry `i`: tapping the
 empty slot under an entry equips loot over it, and the covered entry stays visible, greyed out
 and struck through with a "Covered" label. Tapping an empty slot opens the picker: only cards of
-that slot type, each card once per game (held cards are disabled with the holder's name), plus
-a free-text custom item. Discard, Replace and Switch hands are one undo step each. Legendary set
+that slot type, each card once per game (cards any hero already has equipped are left out). Discard, Replace and Switch hands are one undo step each. Legendary set
 badges ("Bear 2/4 · Melee attacks +1.") are reminders only; no stat changes. Rules live in
 `src/game/equipment.ts` (`equipItem`, `discardItem`, `swapHands`, `findCard`, `legendarySets`).
 

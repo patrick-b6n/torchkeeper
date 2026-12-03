@@ -6,7 +6,7 @@ import type { Game } from './types'
  * Version of the saved `Game` shape. Bump it whenever `Game` changes in a way old saves
  * don't match, and teach `migrateGame` to upgrade the previous version.
  */
-export const GAME_SCHEMA_VERSION = 3
+export const GAME_SCHEMA_VERSION = 4
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
@@ -36,7 +36,32 @@ export function migrateGame(value: unknown, version: number): Game | null {
   if (version > GAME_SCHEMA_VERSION) return null
   if (version < 2) value = v1ToV2(value)
   if (version < 3) value = v2ToV3(value)
+  if (version < 4) value = v3ToV4(value)
   return isGame(value) ? value : null
+}
+
+/**
+ * Version 4 dropped custom (free-text) loot: every equipped item is a card from `@/data`.
+ * A custom item in a saved game is discarded, so its slot is empty again.
+ */
+function v3ToV4(value: unknown): unknown {
+  if (!isObject(value) || !Array.isArray(value.heroes)) return value
+  const heroes: unknown[] = value.heroes
+  return {
+    ...value,
+    heroes: heroes.map((h) => {
+      if (!isObject(h) || !isObject(h.equipment)) return h
+      const equipment = Object.fromEntries(
+        Object.entries(h.equipment).map(([slot, items]) => [
+          slot,
+          Array.isArray(items)
+            ? items.map((item: unknown) => (isObject(item) && item.kind === 'card' ? item : null))
+            : items,
+        ]),
+      )
+      return { ...h, equipment }
+    }),
+  }
 }
 
 /**

@@ -67,24 +67,32 @@ export function cardView(id: string): CardView | null {
   return null
 }
 
-/** Every card that fits a slot type, sorted by name in the current language. */
+/**
+ * Every card that fits a slot type: legendary loot first, then the rest, each group sorted
+ * by name in the current language.
+ */
 export function cardsFor(slot: EquipmentSlotType): CardView[] {
   const ids =
     slot === 'spell'
       ? SPELLS.map((s) => s.id)
       : LOOT.filter((l) => l.type === slot).map((l) => l.id)
-  return ids.flatMap((id) => cardView(id) ?? []).toSorted((a, b) => a.name.localeCompare(b.name))
+  return ids
+    .flatMap((id) => cardView(id) ?? [])
+    .toSorted(
+      (a, b) =>
+        Number(Boolean(b.legendarySet)) - Number(Boolean(a.legendarySet)) ||
+        a.name.localeCompare(b.name),
+    )
 }
 
 /** A stable string for comparing items by content. */
 export function itemKey(item: EquippedItem | null | undefined): string {
   if (!item) return ''
-  return item.kind === 'card' ? `card:${item.id}` : `custom:${item.name}`
+  return `card:${item.id}`
 }
 
 /** The name an equipped item is shown and announced with. */
 export function itemName(item: EquippedItem): string {
-  if (item.kind === 'custom') return item.name
   return cardView(item.id)?.name ?? item.id
 }
 

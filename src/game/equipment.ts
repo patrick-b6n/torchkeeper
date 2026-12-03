@@ -11,9 +11,6 @@ import {
 import { updateHero } from './heroes'
 import type { EquipmentSlotType, EquippedItem, Game, HeroState } from './types'
 
-/** Longest free-text name for a custom item. */
-export const CUSTOM_ITEM_MAX_LENGTH = 40
-
 /** The slot order on screen and in announcements. */
 export const EQUIPMENT_SLOT_TYPES: readonly EquipmentSlotType[] = [
   'hand',
@@ -43,19 +40,11 @@ export function cardSlotType(id: string): EquipmentSlotType | null {
 export function findCard(game: Game, id: string): CardLocation | null {
   for (const hero of game.heroes) {
     for (const slot of EQUIPMENT_SLOT_TYPES) {
-      const index = hero.equipment[slot].findIndex(
-        (item) => item?.kind === 'card' && item.id === id,
-      )
+      const index = hero.equipment[slot].findIndex((item) => item?.id === id)
       if (index >= 0) return { seat: hero.seat, slot, index }
     }
   }
   return null
-}
-
-function sameItem(a: EquippedItem | null, b: EquippedItem): boolean {
-  if (!a) return false
-  if (a.kind === 'card') return b.kind === 'card' && a.id === b.id
-  return b.kind === 'custom' && a.name === b.name
 }
 
 function setSlot(
@@ -69,12 +58,12 @@ function setSlot(
 }
 
 /**
- * Puts a card (or a custom item) into a hero's slot. Whatever was in the slot is discarded
+ * Puts a loot or spell card into a hero's slot. Whatever was in the slot is discarded
  * in the same step. In a Hand slot the item covers the mat entry with the same index.
  *
  * Nothing changes (same object) when the slot doesn't exist, the card belongs in another
- * slot type, another slot (of any hero) already holds the card, the custom name is empty,
- * or the slot already holds exactly this item.
+ * slot type, another slot (of any hero) already holds the card, or
+ * the slot already holds exactly this card.
  */
 export function equipItem(
   game: Game,
@@ -84,22 +73,15 @@ export function equipItem(
   item: EquippedItem,
 ): Game {
   if (index < 0 || index >= EQUIPMENT_SLOTS[slot]) return game
-  let next: EquippedItem = item
-  if (item.kind === 'card') {
-    if (cardSlotType(item.id) !== slot) return game
-    const holder = findCard(game, item.id)
-    if (holder && !(holder.seat === seat && holder.slot === slot && holder.index === index)) {
-      return game
-    }
-  } else {
-    const name = item.name.trim().slice(0, CUSTOM_ITEM_MAX_LENGTH)
-    if (!name) return game
-    next = { kind: 'custom', name }
+  if (cardSlotType(item.id) !== slot) return game
+  const holder = findCard(game, item.id)
+  if (holder && !(holder.seat === seat && holder.slot === slot && holder.index === index)) {
+    return game
   }
   return updateHero(game, seat, (hero) => {
     const current = hero.equipment[slot][index]
-    if (current === undefined || sameItem(current, next)) return hero
-    return setSlot(hero, slot, index, next)
+    if (current === undefined || current?.id === item.id) return hero
+    return setSlot(hero, slot, index, { kind: 'card', id: item.id })
   })
 }
 
@@ -149,7 +131,7 @@ export function legendarySets(hero: HeroState): LegendarySetProgress[] {
   const counts = new Map<string, number>()
   for (const slot of EQUIPMENT_SLOT_TYPES) {
     for (const item of hero.equipment[slot]) {
-      if (item?.kind !== 'card') continue
+      if (!item) continue
       const set = lootById(item.id)?.legendarySet
       if (set) counts.set(set, (counts.get(set) ?? 0) + 1)
     }

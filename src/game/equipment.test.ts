@@ -4,7 +4,6 @@ import {
   cardSlotType,
   coveredMatEntries,
   createGame,
-  CUSTOM_ITEM_MAX_LENGTH,
   discardItem,
   equipItem,
   equippedCount,
@@ -16,7 +15,6 @@ import {
 } from '.'
 
 const card = (id: string): EquippedItem => ({ kind: 'card', id })
-const custom = (name: string): EquippedItem => ({ kind: 'custom', name })
 
 function newGame(): Game {
   return createGame(
@@ -41,11 +39,6 @@ describe('mat entries', () => {
     expect(coveredMatEntries(hero(g, 0))).toEqual([0])
     g = discardItem(g, 0, 'hand', 0)
     expect(coveredMatEntries(hero(g, 0))).toEqual([])
-  })
-
-  it('a custom item in a Hand slot covers the entry too', () => {
-    const g = equipItem(newGame(), 0, 'hand', 0, custom('Promo Sword'))
-    expect(coveredMatEntries(hero(g, 0))).toEqual([0])
   })
 
   it('swapping hands moves the loot onto the other entry', () => {
@@ -110,17 +103,6 @@ describe('equipping', () => {
   it('equipping the same item again is a no-op', () => {
     const g = equipItem(newGame(), 0, 'spell', 1, card('chain-lightning'))
     expect(equipItem(g, 0, 'spell', 1, card('chain-lightning'))).toBe(g)
-    const c = equipItem(g, 0, 'garb', 0, custom('Cape'))
-    expect(equipItem(c, 0, 'garb', 0, custom(' Cape '))).toBe(c)
-  })
-
-  it('trims and limits custom names, and rejects empty ones', () => {
-    const g = newGame()
-    expect(equipItem(g, 0, 'garb', 0, custom('   '))).toBe(g)
-    const named = equipItem(g, 0, 'garb', 0, custom('  Cloak of Stars  '))
-    expect(hero(named, 0).equipment.garb[0]).toEqual(custom('Cloak of Stars'))
-    const long = equipItem(g, 0, 'garb', 0, custom('x'.repeat(80)))
-    expect(hero(long, 0).equipment.garb[0]).toEqual(custom('x'.repeat(CUSTOM_ITEM_MAX_LENGTH)))
   })
 
   it('knows the slot type of every card', () => {
@@ -150,12 +132,6 @@ describe('unique cards', () => {
     expect(findCard(g, 'crossbow')).toBeNull()
     g = equipItem(g, 2, 'hand', 1, card('crossbow'))
     expect(findCard(g, 'crossbow')).toEqual({ seat: 2, slot: 'hand', index: 1 })
-  })
-
-  it('custom items may repeat', () => {
-    let g = equipItem(newGame(), 0, 'garb', 0, custom('Cloak'))
-    g = equipItem(g, 1, 'garb', 0, custom('Cloak'))
-    expect(hero(g, 1).equipment.garb[0]).toEqual(custom('Cloak'))
   })
 })
 
