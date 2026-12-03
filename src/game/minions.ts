@@ -106,3 +106,8 @@ export function minionsInPlay(game: Game): MinionState[] {
 export function isLairOpen(game: Game): boolean {
   return game.lairFilled >= lairHeartSlots(game.heroCount)
 }
+
+/** The Lair can be entered right now: Act 1, the game is running and every heart slot is filled. */
+export function canEnterLair(game: Game): boolean {
+  return game.act === 1 && game.status === 'playing' && isLairOpen(game)
+}

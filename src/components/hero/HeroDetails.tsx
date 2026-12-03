@@ -1,5 +1,3 @@
-import { ChevronRight } from 'lucide-react'
-
 import { DefenseIcon, DieIcon, FocusIcon, SpeedIcon } from '@/components/icons/icons'
 import type { DieKind, HeroAbility } from '@/data'
 import { localized } from '@/i18n/localized'
@@ -83,42 +81,29 @@ function CheckLabel({ check }: { check: NonNullable<HeroAbility['check']> }) {
 }
 
 /**
- * The special ability as a one-line reminder ("Ability: Seeking Bolt"), collapsed by
- * default. Opening it shows the check, the Focus cost and the effect in our own words.
+ * The special ability as the spell-button modal shows it: the check, the Focus cost and
+ * the effect in our own words.
  */
-export function HeroAbilityReminder({ ability }: { ability: HeroAbility }) {
+export function HeroAbilityDetails({ ability }: { ability: HeroAbility }) {
   return (
-    <details className="group rounded-md border-2 border-wood-900/30">
-      <summary className="flex min-h-tap cursor-pointer list-none items-center gap-2 px-2 text-ink [&::-webkit-details-marker]:hidden">
-        <ChevronRight
-          aria-hidden
-          className="size-6 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none"
-        />
-        <span className="min-w-0 py-1 leading-tight">
-          <span className="font-banner text-lg font-bold tracking-wide uppercase">
-            {m.hero_ability()}:
-          </span>{' '}
-          {localized(ability.name)}
-        </span>
-      </summary>
-      <div className="flex flex-col gap-2 px-3 pb-3 text-ink">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {ability.check && <CheckLabel check={ability.check} />}
-          {ability.focusCost !== undefined && (
-            <span className="flex items-center gap-1 font-banner text-lg font-bold text-focus-dark">
-              <FocusIcon className="size-6" />
-              <span aria-hidden="true">{ability.focusCost}</span>
-              <span className="sr-only">{m.hero_ability_cost({ cost: ability.focusCost })}</span>
-            </span>
-          )}
-          {ability.free && (
-            <span className="rounded bg-wood-900/15 px-2 py-0.5 text-sm font-semibold">
-              {m.hero_ability_free()}
-            </span>
-          )}
-        </div>
-        <p>{localized(ability.effect)}</p>
+    <div className="flex flex-col gap-3 text-ink">
+      <p className="font-display text-2xl leading-tight font-black">{localized(ability.name)}</p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {ability.check && <CheckLabel check={ability.check} />}
+        {ability.focusCost !== undefined && (
+          <span className="flex items-center gap-1 font-banner text-lg font-bold text-focus-dark">
+            <FocusIcon className="size-6" />
+            <span aria-hidden="true">{ability.focusCost}</span>
+            <span className="sr-only">{m.hero_ability_cost({ cost: ability.focusCost })}</span>
+          </span>
+        )}
+        {ability.free && (
+          <span className="rounded bg-wood-900/15 px-2 py-0.5 text-sm font-semibold">
+            {m.hero_ability_free()}
+          </span>
+        )}
       </div>
-    </details>
+      <p>{localized(ability.effect)}</p>
+    </div>
   )
 }

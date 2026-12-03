@@ -305,6 +305,10 @@ export function goblinBySlot(slot: Goblin['slot']): Goblin {
   return goblin
 }
 
+export function goblinById(id: string): Goblin | undefined {
+  return GOBLINS.find((g) => g.id === id)
+}
+
 export function bossById(id: string): Boss | undefined {
   return BOSSES.find((b) => b.id === id)
 }

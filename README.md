@@ -79,10 +79,11 @@ draft.
 
 ### Hero panels
 
-`src/components/hero/` draws one panel per hero on the Game screen (`HeroArea`): art, name,
-class, player, Health and Focus counters (±1 only, with a numbered track), **Rest** (+3 Health,
-+5 Focus, one undo step, disabled when both are full), the read-only stats and the ability as a
-collapsed reminder. At 0 Health the panel shows **Unconscious** (red outline, skull and label)
+`src/components/hero/` draws one panel per hero on the Game screen (`HeroArea`): the banner
+("Sir Lanon by Anna" when a player name is set), art with the read-only stats and the class next
+to it, Health and Focus counters (±1 only, with a numbered track) and **Rest** (+3 Health,
++5 Focus, one undo step, disabled when both are full). The ability is behind the round spell
+button on the panel's top edge (`SpellButton`), which opens it in a modal. At 0 Health the panel shows **Unconscious** (red outline, skull and label)
 without changing its height. The counters' own live regions are off; `HeroArea` announces each
 change with the hero's name in one polite live region, Undo included. Layout: one column on a
 phone, two from 640 px, all heroes side by side from 1024 px; inside a wide panel the counters
@@ -102,27 +103,29 @@ badges ("Bear 2/4 · Melee attacks +1.") are reminders only; no stat changes. Ru
 
 ### Minions and the Lair
 
-`src/components/enemies/` holds the enemy areas below the heroes (stacked on a phone, two
-columns from `lg`). **Minion appears** opens a picker with the 8 base minions (sorted by name in
+`src/components/enemies/` holds the enemy areas below the heroes: the boss, the goblins and the
+minions, with the locked Lair in a narrow column next to them from `lg`. **Minion appears** opens a picker with the 8 base minions (sorted by name in
 the current language; types already in play are marked "In play" but can still be picked) and
 a custom minion form (name, Health, Defense, Speed). Minions are listed left to right in order
-of appearance, numbered as the Enemy Action alert activates them. Each card has a Health
-counter (±1 only), Defense, Speed and the enemy action. **At 0 Health the minion is killed in
+of appearance, numbered as the Enemy Action alert activates them. Each card shows, in one line, its
+number, art, Defense, Speed and a Health bar (±1 only, `HealthBar`); the enemy action is behind
+the spell button. **Minion appears** sits at the bottom right of the panel. **At 0 Health the minion is killed in
 one undo step**: torch +6 (clamped to the start space, no events), one Lair heart slot filled,
-the kill counted. The card stays in place as "Defeated" (its counter's space kept, so nothing
-moves under a finger) until **Remove card**, which is its own undo step and keeps the kill.
-The Lair panel shows one heart slot per hero; **Enter the Lair** is enabled and highlighted
-once all are filled (#13 gives it its action). Rules: `addMinion`, `changeMinionHealth`,
-`removeMinion`, `isValidCustomMinion`, `isLairOpen` in `src/game/minions.ts`.
+the kill counted. The card stays in place as "Defeated" until **Remove card**, which is its own undo step and keeps the kill.
+The Lair panel shows one heart slot per hero. Once all are filled it moves above the torch
+strip with **Enter the Lair** highlighted (#13 gives it its action). Rules: `addMinion`, `changeMinionHealth`,
+`removeMinion`, `isValidCustomMinion`, `isLairOpen`, `canEnterLair` in `src/game/minions.ts`.
 
 ### Goblins
 
-The Goblins panel (`GoblinPanel.tsx`) sits in the right enemy column under the Lair. It shows
-the number of goblins in play in large type (Pokey's and Stabby's damage depends on it) and
-the 4 numbered slots in the mat colours, each with its number, icon, name and "In play" or "In
-the pool". **Add goblin N** (here or on the Goblin Encounter alert) brings in the lowest free
-number. Tapping a goblin opens its Health, Defense and behaviour and, while it is in play,
-**Kill**, which returns it to the pool and counts the kill (`stats.goblinsKilled`). With all 4
+The Goblins panel (`GoblinPanel.tsx`) sits above the minions and is built like them: one card
+per goblin in play. The stack has 6 goblin cards of 4 types, so **Goblin appears** (and the
+Goblin Encounter alert) asks which type was drawn; every type can always be picked. The goblin
+takes the lowest free spot on the mat, and its number and colour come from that spot, its name,
+Defense and behaviour from the type (the game stores `{ spot, goblinId }`, schema version 3).
+Each card has the spot number, art, Health 1, Defense, **Kill** (frees the spot and counts the
+kill, `stats.goblinsKilled`) and the behaviour behind the spell button. The number in play is
+written out next to the button (Pokey's and Stabby's damage depends on it). With all 4
 in play the button turns red ("Add a 5th goblin: defeat") and adding ends the game (cause:
 goblins); Undo takes it back. The Enemy Action alert lists the goblins in play with their
 behaviour. Rules: `addGoblin`, `nextGoblin`, `killGoblin`, `resolveGoblinEncounter` in
@@ -134,12 +137,14 @@ behaviour. Rules: `addGoblin`, `nextGoblin`, `killGoblin`, `resolveGoblinEncount
 the 6 bosses. Picking one is a single undo step (`enterLair` in `src/game/boss.ts`): the torch
 track switches to Act 2, the torch goes to the start space for the hero count (no events),
 and one boss marker per hero is placed on 8. The boss panel (`BossPanel.tsx`) then heads the
-wide enemy column: art slot, Speed, Defense, the melee/missile/spell counter-attacks, the Enemy
-Action and torch-die abilities, and the 0–8 health track with the altar spaces and every
-numbered marker. **−1** damages the first marker with Health left that isn't stopped by an
-uncovered altar (`v − 1` is an altar without an altar marker); when every marker is stopped it
-is disabled with the hint "Place an altar marker". Each altar space has its own toggle,
-"Altar marker placed"; it can't be taken off once a marker has passed it. **+1** heals the
+enemy area: art slot, Speed, Defense and the melee/missile/spell counter-attacks in one row, then
+the Health bar: −1, the total and one 8-cell segment per marker with each altar drawn as a gate
+(solid once its altar marker is placed, dashed while it blocks), and +1. The Enemy Action and
+torch-die abilities are behind the spell button. **−1** damages the first marker with Health
+left that isn't stopped by an uncovered altar (`v − 1` is an altar without an altar marker);
+when every marker is stopped it is disabled and **Place altar marker on N** lights up. That
+button covers the altar stopping a marker now, or the next one ahead (`nextAltarToCover`);
+Undo takes an altar marker back. **+1** heals the
 marker damaged most recently (then the last marker below 8). When every marker is at 0 the
 game is won (`status: 'victory'`) and a Victory alert appears; Undo takes it back.
 

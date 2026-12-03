@@ -30,6 +30,13 @@ function game(count: HeroCount = 4, patch: Partial<Game> = {}): Game {
 
 const kinds = (g: Game) => g.alerts.map((a) => [a.kind, a.space])
 
+const SPOTS = [1, 2, 3, 4] as const
+
+/** Goblins of the given types on spots 1, 2, … */
+const goblins = (...ids: string[]): Game['goblins'] =>
+  ids.map((goblinId, i) => ({ spot: SPOTS[i]!, goblinId }))
+const spots = (g: Game) => g.goblins.map((x) => [x.spot, x.goblinId])
+
 // Act 1 in play order: 0-3 blank, 4 goblin, 5 enemy, 6 blank, 7 goblin,
 // 8 enemy, 9 goblin, 10 enemy, 11 blank, 12 goblin, 13 enemy,
 // 14 blank, 15 goblin, 16 enemy, 17 blank, 18 goblin, 19 enemy, 20 skull.
@@ -97,7 +104,7 @@ describe('advanceTorch', () => {
   })
 
   it('a Goblin Encounter with all 4 goblins in play is a defeat', () => {
-    const full = game(2, { torch: 3, goblins: [1, 2, 3, 4] })
+    const full = game(2, { torch: 3, goblins: goblins('boomy', 'pokey', 'shooty', 'stabby') })
     const moved = advanceTorch(full, 1, NOW)
     expect(moved).toMatchObject({ status: 'defeat', defeatCause: 'goblins' })
     expect(kinds(moved)).toEqual([['defeat', 4]])
@@ -105,7 +112,7 @@ describe('advanceTorch', () => {
 
   it('counts Goblin Encounters still queued from the same move', () => {
     // 3 goblins in play; the first encounter needs the 4th, the second has none left.
-    const moved = advanceTorch(game(3, { goblins: [1, 2, 3] }), 5, NOW)
+    const moved = advanceTorch(game(3, { goblins: goblins('boomy', 'boomy', 'pokey') }), 5, NOW)
     expect(kinds(moved)).toEqual([
       ['enemy', 5],
       ['goblin', 7],
@@ -214,69 +221,105 @@ describe('moveTorch', () => {
 })
 
 describe('goblins and alerts', () => {
-  it('Add goblin brings in the lowest free number', () => {
+  it('a drawn goblin takes the lowest free spot; the same type can join twice', () => {
     let g = game(2)
     expect(nextGoblin(g)).toBe(1)
-    g = addGoblin(addGoblin(g, NOW), NOW)
-    expect(g.goblins).toEqual([1, 2])
-    g = addGoblin({ ...g, goblins: [1, 3] }, NOW)
-    expect(g.goblins).toEqual([1, 2, 3])
+    g = addGoblin(addGoblin(g, 'pokey', NOW), 'pokey', NOW)
+    expect(spots(g)).toEqual([
+      [1, 'pokey'],
+      [2, 'pokey'],
+    ])
+    g = addGoblin(
+      {
+        ...g,
+        goblins: [
+          { spot: 1, goblinId: 'boomy' },
+          { spot: 3, goblinId: 'shooty' },
+        ],
+      },
+      'stabby',
+      NOW,
+    )
+    expect(spots(g)).toEqual([
+      [1, 'boomy'],
+      [2, 'stabby'],
+      [3, 'shooty'],
+    ])
+  })
+
+  it('an unknown goblin type changes nothing', () => {
+    const g = game(2)
+    expect(addGoblin(g, 'dragon', NOW)).toBe(g)
   })
 
   it('adding a 5th goblin is a defeat', () => {
-    const lost = addGoblin(game(2, { goblins: [1, 2, 3, 4] }), NOW)
+    const lost = addGoblin(
+      game(2, { goblins: goblins('boomy', 'pokey', 'shooty', 'stabby') }),
+      'boomy',
+      NOW,
+    )
     expect(lost).toMatchObject({ status: 'defeat', defeatCause: 'goblins', endedAt: 5000 })
     expect(kinds(lost)).toEqual([['defeat', 7]])
   })
 
-  it('adds 1, 2, 3, 4 in order and refills a freed number first', () => {
+  it('fills spots 1, 2, 3, 4 in order and refills a freed spot first', () => {
     let g = game(3)
-    for (const slot of [1, 2, 3, 4] as const) {
-      g = addGoblin(g, NOW)
-      expect(g.goblins.at(-1)).toBe(slot)
+    for (const spot of [1, 2, 3, 4] as const) {
+      g = addGoblin(g, 'shooty', NOW)
+      expect(g.goblins.at(-1)?.spot).toBe(spot)
     }
     g = killGoblin(killGoblin(g, 3), 1)
-    expect(g.goblins).toEqual([2, 4])
+    expect(g.goblins.map((x) => x.spot)).toEqual([2, 4])
     expect(g.stats.goblinsKilled).toBe(2)
-    g = addGoblin(g, NOW)
-    expect(g.goblins).toEqual([1, 2, 4])
-    g = addGoblin(g, NOW)
-    expect(g.goblins).toEqual([1, 2, 3, 4])
+    g = addGoblin(g, 'boomy', NOW)
+    expect(spots(g)).toEqual([
+      [1, 'boomy'],
+      [2, 'shooty'],
+      [4, 'shooty'],
+    ])
+    g = addGoblin(g, 'stabby', NOW)
+    expect(g.goblins.map((x) => x.spot)).toEqual([1, 2, 3, 4])
     expect(g.status).toBe('playing')
   })
 
   it('a 5th goblin after kills and refills is still a defeat, and changes no goblins', () => {
     let g = game(4)
-    for (let i = 0; i < 4; i++) g = addGoblin(g, NOW)
-    g = addGoblin(killGoblin(g, 2), NOW)
-    expect(g.goblins).toEqual([1, 2, 3, 4])
-    const lost = addGoblin(g, NOW)
+    for (let i = 0; i < 4; i++) g = addGoblin(g, 'boomy', NOW)
+    g = addGoblin(killGoblin(g, 2), 'pokey', NOW)
+    expect(g.goblins.map((x) => x.spot)).toEqual([1, 2, 3, 4])
+    const lost = addGoblin(g, 'boomy', NOW)
     expect(lost).toMatchObject({ status: 'defeat', defeatCause: 'goblins' })
-    expect(lost.goblins).toEqual([1, 2, 3, 4])
+    expect(lost.goblins).toEqual(g.goblins)
     // After a defeat nothing more happens.
-    expect(addGoblin(lost, NOW)).toBe(lost)
+    expect(addGoblin(lost, 'boomy', NOW)).toBe(lost)
     expect(killGoblin(lost, 1)).toBe(lost)
   })
 
-  it('killing a goblin returns it to the pool and counts the kill', () => {
-    const g = game(2, { goblins: [1, 3] })
+  it('killing a goblin frees its spot and counts the kill', () => {
+    const g = game(2, {
+      goblins: [
+        { spot: 1, goblinId: 'boomy' },
+        { spot: 3, goblinId: 'boomy' },
+      ],
+    })
     const killed = killGoblin(g, 3)
-    expect(killed.goblins).toEqual([1])
+    expect(spots(killed)).toEqual([[1, 'boomy']])
     expect(killed.stats.goblinsKilled).toBe(1)
     expect(nextGoblin(killed)).toBe(2)
-    // A goblin that is not in play: nothing happens.
+    // An empty spot: nothing happens.
     expect(killGoblin(g, 2)).toBe(g)
   })
 
-  it('resolving a Goblin Encounter adds the goblin and closes the alert at once', () => {
+  it('resolving a Goblin Encounter adds the drawn goblin and closes the alert at once', () => {
     const moved = advanceTorch(game(2), 2, NOW) // 8 enemy, 9 goblin
     const goblin = moved.alerts.find((a) => a.kind === 'goblin')!
-    const resolved = resolveGoblinEncounter(moved, goblin.id, NOW)
-    expect(resolved.goblins).toEqual([1])
+    const resolved = resolveGoblinEncounter(moved, goblin.id, 'stabby', NOW)
+    expect(spots(resolved)).toEqual([[1, 'stabby']])
     expect(kinds(resolved)).toEqual([['enemy', 8]])
-    // Not a goblin alert, or an unknown one: nothing happens.
-    expect(resolveGoblinEncounter(moved, moved.alerts[0]!.id, NOW)).toBe(moved)
-    expect(resolveGoblinEncounter(moved, 99, NOW)).toBe(moved)
+    // Not a goblin alert, an unknown one or an unknown type: nothing happens.
+    expect(resolveGoblinEncounter(moved, moved.alerts[0]!.id, 'stabby', NOW)).toBe(moved)
+    expect(resolveGoblinEncounter(moved, 99, 'stabby', NOW)).toBe(moved)
+    expect(resolveGoblinEncounter(moved, goblin.id, 'dragon', NOW)).toBe(moved)
   })
 
   it('dismissing removes one alert and is a no-op for unknown ids', () => {

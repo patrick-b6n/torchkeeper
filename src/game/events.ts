@@ -1,9 +1,9 @@
-import type { GoblinSlot, TorchLayout, TorchSpace } from '@/data'
+import { goblinById, type GoblinSlot, type TorchLayout, type TorchSpace } from '@/data'
 
 import { activeTorchLayout, placeTorch, skullSpace } from './torch'
 import type { DefeatCause, Game, GameAlert, GameAlertKind } from './types'
 
-/** All goblin slots, in the order they come into play. */
+/** The numbered goblin spots on the mat, in the order they fill. */
 const GOBLIN_SLOTS: readonly GoblinSlot[] = [1, 2, 3, 4]
 
 /** The buttons that move the torch down one space and fire events (#10). */
@@ -89,32 +89,37 @@ export function moveTorch(game: Game, move: TorchMove, options: RuleOptions): Ga
   return advanceTorch(next, 1, options)
 }
 
-/** The lowest-numbered goblin that is not in play, or `null` when all 4 are. */
+/** The lowest free goblin spot on the mat, or `null` when all 4 are taken. */
 export function nextGoblin(game: Game): GoblinSlot | null {
-  return GOBLIN_SLOTS.find((slot) => !game.goblins.includes(slot)) ?? null
+  return GOBLIN_SLOTS.find((spot) => !game.goblins.some((g) => g.spot === spot)) ?? null
 }
 
 /**
- * "Add goblin" (#12): the lowest-numbered goblin not in play joins. When all 4 are
- * already in play, the game is lost (cause: goblins).
+ * "Goblin appears": the goblin the table drew from the stack (`goblinId`, any of the 4
+ * types, duplicates allowed) takes the lowest free spot. When all 4 spots are taken, the
+ * game is lost (cause: goblins). An unknown id changes nothing.
  */
-export function addGoblin(game: Game, options: RuleOptions): Game {
+export function addGoblin(game: Game, goblinId: string, options: RuleOptions): Game {
   if (game.status !== 'playing') return game
-  const slot = nextGoblin(game)
-  if (slot === null) return defeat(game, 'goblins', game.torch, options.now)
-  return { ...game, goblins: [...game.goblins, slot].toSorted((a, b) => a - b) }
-}
-
-/**
- * "Kill" on a goblin (#12): goblins have 1 Health, so one hit returns it to the pool and
- * its number is free again for the next "Add goblin". The kill is counted for the stats.
- * A goblin that is not in play, or a game that is not being played, is left alone.
- */
-export function killGoblin(game: Game, slot: GoblinSlot): Game {
-  if (game.status !== 'playing' || !game.goblins.includes(slot)) return game
+  const spot = nextGoblin(game)
+  if (spot === null) return defeat(game, 'goblins', game.torch, options.now)
+  if (!goblinById(goblinId)) return game
   return {
     ...game,
-    goblins: game.goblins.filter((s) => s !== slot),
+    goblins: [...game.goblins, { spot, goblinId }].toSorted((a, b) => a.spot - b.spot),
+  }
+}
+
+/**
+ * "Kill" on a goblin (#12): goblins have 1 Health, so one hit takes it off the table and
+ * its spot is free again for the next goblin. The kill is counted for the stats. An empty
+ * spot, or a game that is not being played, is left alone.
+ */
+export function killGoblin(game: Game, spot: GoblinSlot): Game {
+  if (game.status !== 'playing' || !game.goblins.some((g) => g.spot === spot)) return game
+  return {
+    ...game,
+    goblins: game.goblins.filter((g) => g.spot !== spot),
     stats: { ...game.stats, goblinsKilled: game.stats.goblinsKilled + 1 },
   }
 }
@@ -125,8 +130,14 @@ export function dismissAlert(game: Game, id: number): Game {
   return { ...game, alerts: game.alerts.filter((a) => a.id !== id) }
 }
 
-/** The Goblin Encounter's "Add goblin" button: adds the goblin and closes the alert, as one step. */
-export function resolveGoblinEncounter(game: Game, id: number, options: RuleOptions): Game {
+/** The Goblin Encounter's picker: adds the drawn goblin and closes the alert, as one step. */
+export function resolveGoblinEncounter(
+  game: Game,
+  id: number,
+  goblinId: string,
+  options: RuleOptions,
+): Game {
   if (!game.alerts.some((a) => a.id === id && a.kind === 'goblin')) return game
-  return addGoblin(dismissAlert(game, id), options)
+  if (!goblinById(goblinId)) return game
+  return addGoblin(dismissAlert(game, id), goblinId, options)
 }

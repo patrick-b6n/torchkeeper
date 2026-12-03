@@ -111,6 +111,20 @@ export function healBoss(game: Game): Game {
 }
 
 /**
+ * The altar space "Place altar marker" covers: the one stopping a marker right now
+ * (the highest, if several do), otherwise the highest uncovered altar a marker still has to
+ * pass. `null` when no uncovered altar is left ahead of any marker.
+ */
+export function nextAltarToCover(boss: BossState): number | null {
+  const blocking = boss.markers.flatMap((value, i) => (isMarkerBlocked(boss, i) ? [value - 1] : []))
+  if (blocking.length > 0) return Math.max(...blocking)
+  const ahead = bossData(boss).altars.filter(
+    (space) => !isAltarCovered(boss, space) && boss.markers.some((value) => value > space),
+  )
+  return ahead.length > 0 ? Math.max(...ahead) : null
+}
+
+/**
  * An altar marker can only be taken off while no boss marker stands on or below its space;
  * otherwise the track would show a marker that has passed an uncovered altar.
  */

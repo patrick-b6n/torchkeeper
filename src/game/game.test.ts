@@ -341,4 +341,12 @@ describe('schema', () => {
     expect(migrateGame(null, GAME_SCHEMA_VERSION)).toBeNull()
     expect(migrateGame(game, GAME_SCHEMA_VERSION + 1)).toBeNull()
   })
+
+  it('a version 2 save keeps its goblins: spot n becomes the type that used to own it', () => {
+    const v2 = { ...game, goblins: [1, 3] }
+    expect(migrateGame(v2, 2)?.goblins).toEqual([
+      { spot: 1, goblinId: 'boomy' },
+      { spot: 3, goblinId: 'shooty' },
+    ])
+  })
 })

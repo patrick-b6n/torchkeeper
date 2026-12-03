@@ -75,14 +75,23 @@ test('dialogs and alerts pass axe and use live regions', async ({ page }) => {
   await expect(page.locator('[aria-live]').filter({ hasText: /New event/ })).toHaveCount(1)
 })
 
-/** Visible controls smaller than the 56 px tap target (#1). */
+/**
+ * Visible controls smaller than the 56 px tap target (#1). The spell buttons on the panel
+ * edges are 44 px on purpose (`data-tap-exempt`, the WCAG minimum), so they don't cover
+ * the panel content.
+ */
 function smallControls(page: Page) {
   return page.evaluate(() => {
     const controls = document.querySelectorAll<HTMLElement>(
       'main button, main input, main select, main textarea, main [role="switch"], header button',
     )
     return [...controls]
-      .filter((el) => el.getClientRects().length > 0 && !el.closest('.sr-only'))
+      .filter(
+        (el) =>
+          el.getClientRects().length > 0 &&
+          !el.closest('.sr-only') &&
+          !el.hasAttribute('data-tap-exempt'),
+      )
       .map((el) => {
         const r = el.getBoundingClientRect()
         return {

@@ -20,14 +20,17 @@ async function press(page: Page, target: Locator) {
   await page.keyboard.press('Enter')
 }
 
-/** Resolves whatever event alert is open: adds a goblin or acknowledges it. */
+/** Resolves whatever event alert is open: picks Boomy as the drawn goblin or acknowledges it. */
 async function handleAlert(page: Page, alert: Locator) {
   // The alert takes focus, so its buttons are a few Tabs away at most.
   await expect(alert)
     .toBeFocused({ timeout: 1000 })
     .catch(() => undefined)
-  const add = alert.getByRole('button', { name: /^Add goblin/ })
-  await press(page, (await add.isVisible()) ? add : alert.getByRole('button', { name: 'Got it' }))
+  const boomy = alert.getByRole('button', { name: 'Boomy' })
+  await press(
+    page,
+    (await boomy.isVisible()) ? boomy : alert.getByRole('button', { name: 'Got it' }),
+  )
 }
 
 async function steps(page: Page) {
@@ -111,8 +114,7 @@ test('a full game can be played with the keyboard only', async ({ page }) => {
   for (let i = 0; i < 60 && !(await victory.isVisible()); i++) {
     if (await damage.isEnabled()) await press(page, damage)
     else {
-      const altar = boss.getByRole('button', { name: /^Altar marker/, pressed: false })
-      await press(page, altar.first())
+      await press(page, boss.getByRole('button', { name: /^Place altar marker/ }))
     }
   }
   await expect(victory).toBeVisible()
@@ -196,13 +198,13 @@ test('a button that takes itself away hands the focus on', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(appears).toBeFocused()
 
-  // Killing a goblin returns the focus to its row.
+  // Killing a goblin takes its card away: the focus goes to "Goblin appears".
   const goblins = page.getByRole('region', { name: 'Goblins' })
-  await press(page, goblins.getByRole('button', { name: 'Add goblin 1' }))
-  const row = goblins.getByRole('button', { name: /^1\. Boomy/ })
-  if ((await row.getAttribute('aria-expanded')) !== 'true') await press(page, row)
+  const goblinAppears = goblins.getByRole('button', { name: /Goblin appears/ })
+  await press(page, goblinAppears)
+  await press(page, page.getByRole('dialog').getByRole('button', { name: 'Boomy' }))
   await press(page, goblins.getByRole('button', { name: /^Kill goblin 1/ }))
-  await expect(row).toBeFocused()
+  await expect(goblinAppears).toBeFocused()
 })
 
 test('dismissing an event alert returns the focus to End turn', async ({ page }) => {
@@ -213,8 +215,11 @@ test('dismissing an event alert returns the focus to End turn', async ({ page })
   while (!(await alert.isVisible())) await press(page, endTurn)
   // The card takes the focus, so a second Enter can't end another turn behind it.
   await expect(alert.getByRole('button').first()).toBeFocused()
-  const add = alert.getByRole('button', { name: /^Add goblin/ })
-  await press(page, (await add.isVisible()) ? add : alert.getByRole('button', { name: 'Got it' }))
+  const boomy = alert.getByRole('button', { name: 'Boomy' })
+  await press(
+    page,
+    (await boomy.isVisible()) ? boomy : alert.getByRole('button', { name: 'Got it' }),
+  )
   await expect(alert).toBeHidden()
   await expect(endTurn).toBeFocused()
 })

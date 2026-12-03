@@ -2,10 +2,10 @@ import { expect, test, type Locator } from '@playwright/test'
 
 import { expectNoSeriousA11yIssues, openFresh, startTwoHeroGame, stepsToSkull } from './helpers.ts'
 
-/** Dismisses an event alert; a Goblin Encounter is resolved by adding the goblin. */
+/** Dismisses an event alert; a Goblin Encounter is resolved by picking Boomy as the drawn goblin. */
 async function clearAlert(alert: Locator) {
-  const add = alert.getByRole('button', { name: /^Add goblin/ })
-  if (await add.isVisible()) await add.click()
+  const boomy = alert.getByRole('button', { name: 'Boomy' })
+  if (await boomy.isVisible()) await boomy.click()
   else await alert.getByRole('button', { name: 'Got it' }).click()
 }
 
@@ -36,10 +36,10 @@ test('plays a short game: damage, goblin, minion kill, undo and reload', async (
     else await endTurn.click()
   }
   await expect(goblinAlert).toBeVisible()
-  await goblinAlert.getByRole('button', { name: 'Add goblin 1' }).click()
+  await goblinAlert.getByRole('button', { name: 'Boomy' }).click()
   await expect(goblinAlert).toBeHidden()
   const goblins = page.getByRole('region', { name: 'Goblins' })
-  await expect(goblins.getByRole('button', { name: /^1\. Boomy\s*,\s*In play/ })).toBeVisible()
+  await expect(goblins.getByRole('region', { name: 'Boomy' }).first()).toBeVisible()
   // Keep playing until a kill's +6 fits below the start space, dismissing alerts.
   const alert = page.getByRole('alertdialog')
   while ((await alert.isVisible()) || (await stepsToSkull(page)) > atStart - 6) {
@@ -78,7 +78,7 @@ test('plays a short game: damage, goblin, minion kill, undo and reload', async (
   await page.reload()
   await expect(page.getByRole('region', { name: 'Heroes' })).toBeVisible()
   await expect(lanonHealth).toHaveText(damagedHealth ?? '')
-  await expect(goblins.getByRole('button', { name: /^1\. Boomy\s*,\s*In play/ })).toBeVisible()
+  await expect(goblins.getByRole('region', { name: 'Boomy' }).first()).toBeVisible()
   await expect(ogre.getByRole('group', { name: 'Health' }).locator('output')).toHaveText(
     /^1\s*\/\s*of\s*6$/,
   )

@@ -1,11 +1,11 @@
 import { AlertDialog } from 'radix-ui'
 import type { ReactNode } from 'react'
 
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { m } from '@/paraglide/messages'
 
 import { Banner, type BannerTone } from './Banner'
+import { CloseButton } from './CloseButton'
 
 /**
  * The control that had the focus before the first card of a queue opened, e.g. End turn.
@@ -24,14 +24,18 @@ function rememberOpener() {
 /**
  * Radix puts the focus on an AlertDialog's Cancel button, and these cards have none, so
  * the focus would stay on the board behind the card, where a second Enter presses End
- * turn again (#18). Focus the card's first button (its main action) instead.
+ * turn again (#18). Focus the card's main action, or its × when it has none.
  */
 function focusCard(event: Event) {
   rememberOpener()
   const card = event.currentTarget
   if (!(card instanceof HTMLElement)) return
   event.preventDefault()
-  card.querySelector('button')?.focus()
+  // The main action if there is one, otherwise the ×. Never Undo: Enter must not undo.
+  const target =
+    card.querySelector<HTMLElement>('[data-card-primary] button') ??
+    card.querySelector<HTMLElement>('[data-card-close]')
+  target?.focus()
 }
 
 function returnFocus(event: Event) {
@@ -44,14 +48,15 @@ type AlertCardProps = {
   open: boolean
   title: string
   children: ReactNode
-  /** Called by the dismiss button (and Escape). The card only closes through this. */
+  /** Called by the × in the header (and Escape). The card only closes through this. */
   onDismiss: () => void
   icon?: ReactNode
   tone?: BannerTone
+  /** Accessible name of the ×, e.g. "Close without adding". Default "Got it". */
   dismissLabel?: string
-  /** Shown above the dismiss button, which then turns into a quieter secondary button. */
+  /** The card's main button, e.g. "See the result". */
   primaryAction?: ReactNode
-  /** Small extra controls under the dismiss button, e.g. Undo. */
+  /** Small extra controls under it, e.g. Undo. */
   footer?: ReactNode
   /** A short line above the icon, e.g. "Event 1 of 3". */
   badge?: string
@@ -86,28 +91,35 @@ export function AlertCard({
           onOpenAutoFocus={focusCard}
           onCloseAutoFocus={returnFocus}
           className={cn(
-            'fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-4 rounded-[18px_12px_20px_11px/13px_19px_11px_18px] tk-parchment px-6 pt-10 pb-6 text-center',
+            'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[18px_12px_20px_11px/13px_19px_11px_18px] tk-parchment text-center',
             'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           )}
         >
-          <Banner tone={tone} className="absolute -top-4 text-2xl">
-            <AlertDialog.Title asChild>
-              <span>{title}</span>
-            </AlertDialog.Title>
-          </Banner>
-          {badge && <p className="text-sm font-semibold text-ink-muted">{badge}</p>}
-          {icon && <div className="[&_svg]:size-16">{icon}</div>}
-          <AlertDialog.Description asChild>
-            <div className="max-h-[50dvh] w-full overflow-y-auto text-lg text-ink">{children}</div>
-          </AlertDialog.Description>
-          <div className="flex w-full flex-col gap-3">
-            {primaryAction}
-            <AlertDialog.Action asChild>
-              <Button size="lg" variant={primaryAction ? 'wood' : 'default'} className="w-full">
-                {dismissLabel ?? m.alert_dismiss()}
-              </Button>
-            </AlertDialog.Action>
-            {footer}
+          {/* Header as on every modal: banner left, × right */}
+          <div className="flex items-center justify-between gap-3 border-b-2 border-wood-900/30 p-3 pl-4">
+            <Banner tone={tone} className="min-w-0 text-xl">
+              <AlertDialog.Title asChild>
+                <span className="min-w-0 break-words">{title}</span>
+              </AlertDialog.Title>
+            </Banner>
+            <CloseButton
+              data-card-close
+              label={dismissLabel ?? m.alert_dismiss()}
+              onClick={onDismiss}
+            />
+          </div>
+          <div className="flex flex-col items-center gap-4 overflow-y-auto overscroll-contain px-6 pt-4 pb-6">
+            {badge && <p className="text-sm font-semibold text-ink-muted">{badge}</p>}
+            {icon && <div className="[&_svg]:size-16">{icon}</div>}
+            <AlertDialog.Description asChild>
+              <div className="w-full text-lg text-ink">{children}</div>
+            </AlertDialog.Description>
+            {(primaryAction || footer) && (
+              <div className="flex w-full flex-col gap-3">
+                {primaryAction && <div data-card-primary>{primaryAction}</div>}
+                {footer}
+              </div>
+            )}
           </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>

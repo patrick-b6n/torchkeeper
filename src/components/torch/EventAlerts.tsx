@@ -1,15 +1,16 @@
 import { Trophy, Undo2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
+import { GoblinTypeList } from '@/components/enemies/GoblinPanel'
+import { goblinView } from '@/components/enemies/goblinView'
 import { EnemyActionIcon, GoblinIcon, SkullIcon, TorchIcon } from '@/components/icons/icons'
 import { AlertCard } from '@/components/theme/AlertCard'
 import type { BannerTone } from '@/components/theme/Banner'
 import { Button } from '@/components/ui/button'
-import { bossById, goblinBySlot, minionById } from '@/data'
+import { bossById, minionById } from '@/data'
 import {
   dismissAlert,
   minionsInPlay,
-  nextGoblin,
   resolveGoblinEncounter,
   type Game,
   type GameAlertKind,
@@ -37,29 +38,31 @@ const TONE: Record<GameAlertKind, BannerTone> = {
   victory: 'ochre',
 }
 
-function GoblinAlertIcon({ game }: { game: Game }) {
-  const slot = nextGoblin(game)
-  return <GoblinIcon color={slot ? `var(--goblin-${slot})` : undefined} />
-}
-
-const ICON: Record<GameAlertKind, (props: { game: Game }) => ReactNode> = {
-  goblin: GoblinAlertIcon,
+const ICON: Record<GameAlertKind, () => ReactNode> = {
+  goblin: () => <GoblinIcon />,
   enemy: () => <EnemyActionIcon />,
   torchDie: () => <TorchIcon />,
   defeat: () => <SkullIcon />,
   victory: () => <Trophy className="text-torch-300" />,
 }
 
+/** The Goblin Encounter: pick the drawn card (any type, the stack has duplicates). */
 function GoblinBody({ game }: { game: Game }) {
-  const slot = nextGoblin(game)
+  const apply = useGameStore((s) => s.apply)
+  const alert = game.alerts[0]
   return (
-    <div className="flex flex-col gap-2">
-      {slot ? (
-        <p>{m.alert_goblin_body({ slot, name: localized(goblinBySlot(slot).name) })}</p>
-      ) : (
-        <p className="font-semibold">{m.goblin_full_warning()}</p>
-      )}
+    <div className="flex flex-col gap-3">
+      <p>{m.alert_goblin_pick()}</p>
       {game.act === 2 && <p className="font-semibold">{m.alert_goblin_act2()}</p>}
+      {alert && (
+        <div className="text-left">
+          <GoblinTypeList
+            onPick={(goblinId) =>
+              apply((g) => resolveGoblinEncounter(g, alert.id, goblinId, { now: Date.now() }))
+            }
+          />
+        </div>
+      )}
     </div>
   )
 }
@@ -93,20 +96,20 @@ function EnemyBody({ game }: { game: Game }) {
             <>
               <p className="text-base">{m.goblin_announce_count({ count: game.goblins.length })}</p>
               <ul className="flex flex-col gap-1 text-base">
-                {game.goblins.map((slot) => {
-                  const goblin = goblinBySlot(slot)
+                {game.goblins.map((goblin) => {
+                  const view = goblinView(goblin)
                   return (
-                    <li key={slot}>
+                    <li key={goblin.spot}>
                       <GoblinIcon
                         aria-hidden
                         className="mr-1 inline size-5 align-text-bottom"
-                        color={`var(--goblin-${slot})`}
+                        color={view.color}
                       />
                       <span className="font-semibold">
-                        {slot}. {localized(goblin.name)}
+                        {view.spot}. {view.name}
                       </span>
                       {': '}
-                      {localized(goblin.behaviour)}
+                      {view.behaviour}
                     </li>
                   )
                 })}
@@ -218,11 +221,9 @@ function useNewAlerts(game: Game): string {
  */
 export function EventAlerts({ game }: { game: Game }) {
   const applyQuietly = useGameStore((s) => s.applyQuietly)
-  const apply = useGameStore((s) => s.apply)
   const setView = useUiStore((s) => s.setView)
   const message = useNewAlerts(game)
   const alert = game.alerts[0]
-  const goblinSlot = nextGoblin(game)
   const count = game.alerts.length
   const AlertIcon = alert ? ICON[alert.kind] : null
   const Body = alert ? BODY[alert.kind] : null
@@ -236,7 +237,7 @@ export function EventAlerts({ game }: { game: Game }) {
           open
           title={TITLE[alert.kind]()}
           tone={TONE[alert.kind]}
-          icon={<AlertIcon game={game} />}
+          icon={<AlertIcon />}
           badge={[
             count > 1 ? m.alert_queue({ index: 1, count }) : '',
             alert.kind === 'defeat' || alert.kind === 'victory'
@@ -262,19 +263,6 @@ export function EventAlerts({ game }: { game: Game }) {
                 }}
               >
                 {m.end_see_result()}
-              </Button>
-            ) : alert.kind === 'goblin' ? (
-              <Button
-                size="lg"
-                className="w-full whitespace-normal"
-                onClick={() =>
-                  apply((g) => resolveGoblinEncounter(g, alert.id, { now: Date.now() }))
-                }
-              >
-                <GoblinIcon aria-hidden />
-                {goblinSlot === null
-                  ? m.goblin_add_defeat()
-                  : m.alert_goblin_add({ slot: goblinSlot })}
               </Button>
             ) : undefined
           }

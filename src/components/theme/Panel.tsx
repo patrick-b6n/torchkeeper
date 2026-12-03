@@ -23,6 +23,8 @@ type PanelProps = Omit<ComponentProps<'section'>, 'title'> & {
   titleTone?: BannerTone
   /** Draw the `panel-frame` art slot (wood and iron) around the panel. */
   framed?: boolean
+  /** A small control on the top edge, right side (e.g. a `SpellButton`). */
+  action?: ReactNode
 }
 
 /** A themed surface. Parchment by default: dark ink on warm paper. */
@@ -31,6 +33,7 @@ export function Panel({
   title,
   titleTone = 'red',
   framed = false,
+  action,
   className,
   children,
   ...props
@@ -47,10 +50,17 @@ export function Panel({
       {...props}
     >
       {title != null && (
-        <Banner tone={titleTone} className="absolute -top-3 left-4 max-w-[calc(100%-2rem)]">
+        <Banner
+          tone={titleTone}
+          className={cn(
+            'absolute -top-3 left-4',
+            action ? 'max-w-[calc(100%-5.5rem)]' : 'max-w-[calc(100%-2rem)]',
+          )}
+        >
           {title}
         </Banner>
       )}
+      {action && <div className="absolute -top-4 right-2.5 z-10">{action}</div>}
       {children}
     </section>
   )

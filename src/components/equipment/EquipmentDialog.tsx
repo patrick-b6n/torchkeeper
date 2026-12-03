@@ -15,6 +15,7 @@ import {
 } from '@/components/icons/icons'
 import { TextField } from '@/components/setup/TextField'
 import { Banner } from '@/components/theme/Banner'
+import { CloseButton } from '@/components/theme/CloseButton'
 import { Button } from '@/components/ui/button'
 import { EQUIPMENT_SLOTS } from '@/data'
 import {
@@ -173,9 +174,7 @@ function EquipmentDialogContent({ hero, name }: { hero: HeroState; name: string 
             </Dialog.Title>
           </Banner>
           <Dialog.Close asChild>
-            <Button variant="wood" className="ml-auto">
-              {m.equip_close()}
-            </Button>
+            <CloseButton label={m.equip_close()} />
           </Dialog.Close>
         </div>
         <div ref={bodyRef} className="overflow-y-auto overscroll-contain p-3 sm:p-4">

@@ -1,9 +1,10 @@
 import { useId, useRef, useState } from 'react'
 
-import { HeartIcon, SkullIcon } from '@/components/icons/icons'
+import { SkullIcon } from '@/components/icons/icons'
 import { ArtSlot } from '@/components/theme/ArtSlot'
-import { Counter } from '@/components/theme/Counter'
+import { HealthBar } from '@/components/theme/HealthBar'
 import { Panel } from '@/components/theme/Panel'
+import { SpellButton } from '@/components/theme/SpellButton'
 import { Button } from '@/components/ui/button'
 import {
   changeMinionHealth,
@@ -23,10 +24,10 @@ import { describeMinionChanges, minionView } from './minionView'
 const step = (next: number, current: number): 1 | -1 => (next > current ? 1 : -1)
 
 /**
- * One minion on the table: its place from the left (the Enemy Action order), art, Defense
- * and Speed, a Health counter and its enemy action. At 0 Health it stays in place as
- * "Defeated" with the counter's space kept, so nothing moves under a finger; its card can
- * then be removed.
+ * One minion on the table, in one line: its place from the left (the Enemy Action order),
+ * art, Defense and Speed, and a Health bar (it wraps below on a narrow card). The enemy
+ * action is behind the spell button. At 0 Health it stays in place as "Defeated"; its card
+ * can then be removed.
  */
 function MinionCard({
   minion,
@@ -57,9 +58,23 @@ function MinionCard({
         </h4>
       }
       titleTone="stone"
-      className={cn('h-full gap-2.5 p-3 pt-8', minion.killed && 'opacity-90')}
+      action={
+        <SpellButton
+          label={m.minion_action_open({ name: view.name })}
+          title={view.name}
+          tone="stone"
+        >
+          <p>
+            <span className="font-semibold">{m.minion_action()}:</span> {view.action}
+          </p>
+        </SpellButton>
+      }
+      className={cn(
+        'h-full flex-row flex-wrap items-center gap-x-4 gap-y-2.5 p-3 pt-8',
+        minion.killed && 'opacity-90',
+      )}
     >
-      <div className="flex h-14 items-center gap-3">
+      <div className="flex h-14 shrink-0 items-center gap-3">
         <span
           className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-wood-900 bg-stone-800 font-banner text-2xl font-bold text-parchment-50 tabular-nums"
           title={position === null ? undefined : m.minion_position({ position })}
@@ -89,8 +104,7 @@ function MinionCard({
         </div>
       </div>
 
-      {/* Same height in both states, so the action text and the next cards don't move. */}
-      <div className="flex min-h-25 flex-col justify-end">
+      <div className="flex min-w-0 flex-[1_1_17rem] flex-col justify-center">
         {minion.killed ? (
           <div className="flex flex-col gap-1.5">
             {/* The Remove button sits on the right, away from where −1 was. */}
@@ -126,13 +140,10 @@ function MinionCard({
             </span>
           </div>
         ) : (
-          <Counter
+          <HealthBar
             label={m.icon_health()}
-            icon={<HeartIcon />}
-            tone="health"
             value={minion.health}
             max={minion.maxHealth}
-            live={false}
             onChange={(v) => {
               focusRemove.current = v === 0
               apply((g) => changeMinionHealth(g, minion.uid, step(v, minion.health)))
@@ -140,10 +151,6 @@ function MinionCard({
           />
         )}
       </div>
-
-      <p className={cn('text-base leading-snug text-ink', minion.killed && 'text-ink-muted')}>
-        <span className="font-semibold">{m.minion_action()}:</span> {view.action}
-      </p>
     </Panel>
   )
 }
@@ -169,8 +176,9 @@ function useMinionAnnouncement(game: Game): string {
 
 /**
  * The minions in play (#11), left to right in order of appearance, which is the order the
- * Enemy Action alert uses; the badge numbers the ones still in play. "Minion appears" opens the picker. Every button is one undo
- * step; a kill (torch +6, Lair slot, kill count) is one step too.
+ * Enemy Action alert uses; the badge numbers the ones still in play. "Minion appears" (bottom
+ * right) opens the picker. Every button is one undo step; a kill (torch +6, Lair slot, kill
+ * count) is one step too.
  */
 export function MinionArea({ game }: { game: Game }) {
   const message = useMinionAnnouncement(game)
@@ -186,13 +194,7 @@ export function MinionArea({ game }: { game: Game }) {
       titleTone="red"
       className="gap-4 p-3 pt-9 sm:p-4 sm:pt-9"
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <MinionPicker game={game} triggerRef={appears} />
-        <p className="min-w-0 flex-1 basis-60 text-sm text-parchment-300">{m.minion_kill_rule()}</p>
-      </div>
-      {game.minions.length === 0 ? (
-        <p className="text-parchment-100">{m.minion_none()}</p>
-      ) : (
+      {game.minions.length > 0 && (
         <div className="@container">
           <ul className="grid gap-x-3 gap-y-6 pt-2 @xl:grid-cols-2 @4xl:grid-cols-3">
             {game.minions.map((minion) => (
@@ -207,6 +209,9 @@ export function MinionArea({ game }: { game: Game }) {
           </ul>
         </div>
       )}
+      <div className="flex justify-end">
+        <MinionPicker game={game} triggerRef={appears} />
+      </div>
       <output aria-live="polite" aria-atomic="true" className="sr-only">
         {message}
       </output>

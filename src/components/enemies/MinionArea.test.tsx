@@ -37,7 +37,7 @@ describe('minions', () => {
     const user = userEvent.setup()
     render(<App />)
     start()
-    expect(within(minions()).getByText('No minions in play.')).toBeInTheDocument()
+    expect(within(minions()).queryAllByRole('region')).toHaveLength(0)
 
     await user.click(screen.getByRole('button', { name: 'Minion appears' }))
     const dialog = screen.getByRole('dialog', { name: 'Which minion appears?' })
@@ -50,10 +50,15 @@ describe('minions', () => {
     const ogre = card('Ogre')
     expect(ogre).toHaveTextContent('Defense5')
     expect(ogre).toHaveTextContent('Speed4')
-    expect(ogre).toHaveTextContent('Enemy action: Move 4; heroes in its room −2 Health.')
     expect(ogre).toHaveTextContent('1. from the left')
     expect(within(ogre).getByRole('group', { name: 'Health' })).toHaveTextContent('6 / of 6')
     expect(screen.getByText('Ogre appears.')).toBeInTheDocument()
+
+    // The enemy action is behind the spell button.
+    await user.click(within(ogre).getByRole('button', { name: 'Enemy action of Ogre' }))
+    const action = screen.getByRole('dialog', { name: 'Ogre' })
+    expect(action).toHaveTextContent('Enemy action: Move 4; heroes in its room −2 Health.')
+    await user.click(within(action).getByRole('button', { name: 'Close' }))
 
     // A type already in play is marked, but can still be picked.
     await user.click(screen.getByRole('button', { name: 'Minion appears' }))
@@ -82,7 +87,10 @@ describe('minions', () => {
     })
     const rat = card('Giant Rat')
     expect(rat).toHaveTextContent('Custom minion')
-    expect(rat).toHaveTextContent('Use the enemy action on its card.')
+    await user.click(within(rat).getByRole('button', { name: 'Enemy action of Giant Rat' }))
+    expect(screen.getByRole('dialog', { name: 'Giant Rat' })).toHaveTextContent(
+      'Use the enemy action on its card.',
+    )
   })
 
   it('a kill moves the torch +6, fills a Lair slot and counts, all in one undo step', async () => {
@@ -174,8 +182,10 @@ describe('Lair heart slots', () => {
         apply((g) => changeMinionHealth(g, uid, -1))
       }
     })
-    expect(enter).toBeEnabled()
+    // Ready: the Lair moves above the torch strip, with Enter the Lair enabled.
     expect(lair()).toHaveTextContent('2 of 2 heart slots filled')
-    expect(lair()).toHaveTextContent('Every heart slot is filled')
+    expect(within(lair()).getByRole('button', { name: 'Enter the Lair' })).toBeEnabled()
+    const torch = screen.getByRole('region', { name: 'Torch' })
+    expect(lair().compareDocumentPosition(torch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })

@@ -425,5 +425,17 @@
   "history_clear_confirm_title": "Clear the history?",
   "history_clear_confirm_body": "All finished games and their totals will be deleted. This cannot be undone.",
   "history_clear_confirm_action": "Delete history",
-  "history_cleared": "History cleared."
+  "history_cleared": "History cleared.",
+  "hero_banner_by": "{name} by {player}",
+  "hero_ability_open": "Ability of {name}: {ability}",
+  "minion_action_open": "Enemy action of {name}",
+  "goblin_appears": "Goblin appears",
+  "goblin_pick_title": "Which goblin did you draw?",
+  "goblin_behaviour_open": "Behaviour of goblin {spot}, {name}",
+  "goblin_spot": "Goblin {spot}",
+  "boss_abilities_open": "Abilities of {name}",
+  "boss_abilities_title": "{name}: abilities",
+  "boss_place_altar": "Place altar marker on {space}",
+  "boss_marker_stopped": "stopped",
+  "alert_goblin_pick": "Which goblin did you draw from the stack?"
 }

@@ -50,22 +50,28 @@ afterEach(() => {
 })
 
 describe('hero panel', () => {
-  it('shows art, name, class, player, stats and a collapsed ability for a base hero', () => {
+  it('shows the player in the banner, class, stats and the ability behind the spell button', async () => {
+    const user = userEvent.setup()
     render(<App />)
     startGame()
-    const lanon = hero('Sir Lanon')
+    const lanon = hero('Sir Lanon by Ann')
 
     expect(within(lanon).getByText('Human Paladin')).toBeInTheDocument()
-    expect(within(lanon).getByText('Played by Ann')).toBeInTheDocument()
+    expect(within(lanon).queryByText(/Played by/)).not.toBeInTheDocument()
     expect(value(lanon, 'Health')).toHaveTextContent('8 / of 8')
     expect(value(lanon, 'Focus')).toHaveTextContent('5 / of 5')
 
     const stats = within(lanon).getByRole('list', { name: 'Stats' })
     expect(stats).toHaveTextContent('Speed3Defense5Strength dice3Agility dice1Intelligence dice2')
 
-    const ability = within(lanon).getByText('Divine Might').closest('details')!
-    expect(ability).not.toHaveAttribute('open')
+    expect(within(lanon).queryByText('Divine Might')).not.toBeInTheDocument()
+    await user.click(
+      within(lanon).getByRole('button', { name: 'Ability of Sir Lanon: Divine Might' }),
+    )
+    const ability = screen.getByRole('dialog', { name: 'Sir Lanon' })
+    expect(ability).toHaveTextContent('Divine Might')
     expect(ability).toHaveTextContent('Check: Intelligence dice, 4 or higher')
+    expect(ability).toHaveTextContent('Melee attack with +2.')
   })
 
   it('±1 is clamped to 0..max: the buttons stop at the ends', async () => {
@@ -111,7 +117,7 @@ describe('hero panel', () => {
     const user = userEvent.setup()
     render(<App />)
     startGame()
-    const lanon = hero('Sir Lanon')
+    const lanon = hero('Sir Lanon by Ann')
     const rest = within(lanon).getByRole('button', { name: /^Rest/ })
     expect(rest).toBeDisabled()
 

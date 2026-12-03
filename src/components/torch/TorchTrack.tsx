@@ -18,23 +18,9 @@ const TYPE_LABEL: Record<TorchSpace['type'], () => string> = {
   skull: m.icon_skull,
 }
 
-/**
- * Where a space sits in the snake. Rows run left→right, right→left, left→right, as on the
- * mat; a shorter row hugs the side where the torch enters it.
- */
-function gridPlace(layout: TorchLayout, space: TorchSpace): CSSProperties {
-  const width = Math.max(...layout.rowLengths)
-  const length = layout.rowLengths[space.row] ?? width
-  const offset = space.row % 2 === 1 ? width - length : 0
-  return { gridRow: space.row + 1, gridColumn: offset + space.column + 1 }
-}
-
-/** The direction the torch leaves a blank space in: on along the row, or down at its end. */
+/** Blank spaces point on to the next space; the track runs left to right in play order. */
 function arrow(layout: TorchLayout, space: TorchSpace): string {
-  const next = layout.spaces[space.index + 1]
-  if (!next) return ''
-  if (next.row !== space.row) return '⌄'
-  return space.row % 2 === 1 ? '‹' : '›'
+  return layout.spaces[space.index + 1] ? '›' : ''
 }
 
 function spaceIcon(space: TorchSpace, style?: CSSProperties): ReactNode {
@@ -62,10 +48,11 @@ function spaceLabel(space: TorchSpace, state: SpaceState, heroCount: HeroCount):
 }
 
 /**
- * The current act's track as the 3-row snake from the mat. Event spaces carry an icon
- * (goblin, enemy diamond, skull), the torch marker sits on the current space, and small
- * numbers mark the start spaces for 2, 3 and 4 heroes. Read-only: the torch is moved by
- * the buttons in `TorchPanel`.
+ * The current act's track in one straight line, in play order (the mat's 3-row snake
+ * unrolled). Event spaces carry an icon (goblin, enemy diamond, skull), the torch marker
+ * sits on the current space, and small numbers mark the start spaces for 2, 3 and 4
+ * heroes. It fills the width; where 21 spaces don't fit (a phone) it scrolls sideways.
+ * Read-only: the torch is moved by the buttons in `TorchPanel`.
  */
 export function TorchTrack({
   layout,
@@ -79,14 +66,18 @@ export function TorchTrack({
   className?: string
 }) {
   const top = startSpace(layout, heroCount)
-  const width = Math.max(...layout.rowLengths)
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>
       <ol
         aria-label={m.torch_track_label({ act: localized(layout.name) })}
-        className="grid gap-1"
-        style={{ gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))` }}
+        // Scrolls sideways on a phone, so it must be reachable with the keyboard.
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="grid gap-1 overflow-x-auto overscroll-x-contain rounded-md px-1 pt-2 pb-2"
+        style={{
+          gridTemplateColumns: `repeat(${layout.spaces.length}, minmax(2.125rem, 1fr))`,
+        }}
       >
         {layout.spaces.map((space) => {
           const state: SpaceState =
@@ -100,7 +91,6 @@ export function TorchTrack({
           return (
             <li
               key={space.index}
-              style={gridPlace(layout, space)}
               aria-current={state === 'here' ? 'step' : undefined}
               data-type={space.type}
               data-state={state}

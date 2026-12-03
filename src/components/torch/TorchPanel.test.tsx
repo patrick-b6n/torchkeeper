@@ -93,7 +93,11 @@ describe('event alerts', () => {
     render(<App />)
     start(TWO)
     act(() =>
-      useGameStore.getState().apply((g) => addMinion({ ...g, goblins: [2] }, { minionId: 'ogre' })),
+      useGameStore
+        .getState()
+        .apply((g) =>
+          addMinion({ ...g, goblins: [{ spot: 1, goblinId: 'pokey' }] }, { minionId: 'ogre' }),
+        ),
     )
     const before = steps()
 
@@ -105,7 +109,7 @@ describe('event alerts', () => {
       .map((li) => li.textContent)
     expect(order[0]).toBe('Hero abilities with the Enemy Action icon')
     expect(order[1]).toContain('Goblins, 1 to 4')
-    expect(order[1]).toContain('2. Pokey')
+    expect(order[1]).toContain('1. Pokey')
     expect(order[order.length - 1]).toContain('Ogre')
     expect(vibrate).toHaveBeenCalledTimes(1)
     expect(screen.getByText('New event: Enemy Action')).toBeInTheDocument()
@@ -164,16 +168,20 @@ describe('event alerts', () => {
     expect(vibrate).not.toHaveBeenCalled()
   })
 
-  it('Add goblin on a Goblin Encounter adds the lowest goblin and closes it as one step', async () => {
+  it('a Goblin Encounter adds the drawn goblin on the lowest free spot and closes, as one step', async () => {
     const user = userEvent.setup()
     render(<App />)
     start(TWO)
-    act(() => useGameStore.getState().apply((g) => ({ ...g, torch: 8, goblins: [1] })))
+    const boomy = { spot: 1 as const, goblinId: 'boomy' }
+    act(() => useGameStore.getState().apply((g) => ({ ...g, torch: 8, goblins: [boomy] })))
     const before = steps()
 
     await user.click(screen.getByRole('button', { name: 'End turn' }))
-    await user.click(screen.getByRole('button', { name: 'Add goblin 2' }))
-    expect(game().goblins).toEqual([1, 2])
+    const alert = screen.getByRole('alertdialog', { name: 'Goblin Encounter' })
+    expect(alert).toHaveTextContent('Which goblin did you draw from the stack?')
+    // Every type can be picked, even one already in play.
+    await user.click(within(alert).getByRole('button', { name: 'Boomy' }))
+    expect(game().goblins).toEqual([boomy, { spot: 2, goblinId: 'boomy' }])
     expect(game().alerts).toEqual([])
     expect(steps()).toBe(before + 2)
   })
@@ -191,7 +199,7 @@ describe('event alerts', () => {
     await user.click(within(alert).getByRole('button', { name: 'Stay on the board' }))
 
     expect(screen.getByRole('button', { name: 'End turn' })).toBeDisabled()
-    expect(torchPanel()).toHaveTextContent('The game is over. Undo if it was a mistake.')
+    expect(screen.getByText('The game is over.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     expect(game()).toMatchObject({ status: 'playing', torch: 19 })

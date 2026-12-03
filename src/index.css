@@ -60,6 +60,11 @@
   --goblin-2: #3f80d2;
   --goblin-3: #9361cf;
   --goblin-4: #e0ab2c;
+  /* Darker shades of the mat colours for banners with white text. */
+  --goblin-1-dark: #5f7714;
+  --goblin-2-dark: #2b5c9e;
+  --goblin-3-dark: #6c3fa8;
+  --goblin-4-dark: #8f650c;
 
   /* shadcn/ui semantic tokens */
   --background: var(--stone-900);
@@ -148,6 +153,10 @@
   --color-goblin-2: var(--goblin-2);
   --color-goblin-3: var(--goblin-3);
   --color-goblin-4: var(--goblin-4);
+  --color-goblin-1-dark: var(--goblin-1-dark);
+  --color-goblin-2-dark: var(--goblin-2-dark);
+  --color-goblin-3-dark: var(--goblin-3-dark);
+  --color-goblin-4-dark: var(--goblin-4-dark);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);

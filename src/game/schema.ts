@@ -1,10 +1,12 @@
+import { goblinBySlot } from '@/data'
+
 import type { Game } from './types'
 
 /**
  * Version of the saved `Game` shape. Bump it whenever `Game` changes in a way old saves
  * don't match, and teach `migrateGame` to upgrade the previous version.
  */
-export const GAME_SCHEMA_VERSION = 2
+export const GAME_SCHEMA_VERSION = 3
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
@@ -33,7 +35,25 @@ export function isGame(value: unknown): value is Game {
 export function migrateGame(value: unknown, version: number): Game | null {
   if (version > GAME_SCHEMA_VERSION) return null
   if (version < 2) value = v1ToV2(value)
+  if (version < 3) value = v2ToV3(value)
   return isGame(value) ? value : null
+}
+
+/**
+ * Version 3 keeps the drawn goblin type per mat spot (the stack has duplicates). A version 2
+ * save stored only the spot numbers, each tied to one type, so spot n becomes that type.
+ */
+function v2ToV3(value: unknown): unknown {
+  if (!isObject(value) || !Array.isArray(value.goblins)) return value
+  const goblins: unknown[] = value.goblins
+  return {
+    ...value,
+    goblins: goblins.flatMap((slot) =>
+      slot === 1 || slot === 2 || slot === 3 || slot === 4
+        ? [{ spot: slot, goblinId: goblinBySlot(slot).id }]
+        : [],
+    ),
+  }
 }
 
 /**

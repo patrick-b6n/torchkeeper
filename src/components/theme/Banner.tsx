@@ -2,7 +2,17 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '@/lib/utils'
 
-export type BannerTone = 'red' | 'ochre' | 'purple' | 'green' | 'blue' | 'stone'
+export type BannerTone =
+  | 'red'
+  | 'ochre'
+  | 'purple'
+  | 'green'
+  | 'blue'
+  | 'stone'
+  | 'goblin-1'
+  | 'goblin-2'
+  | 'goblin-3'
+  | 'goblin-4'
 
 const TONE_CLASS: Record<BannerTone, string> = {
   red: 'bg-banner-red',
@@ -11,6 +21,11 @@ const TONE_CLASS: Record<BannerTone, string> = {
   green: 'bg-hero-green',
   blue: 'bg-hero-blue',
   stone: 'bg-stone-700',
+  // Goblin spots on the mat, darker so the white caps stay readable.
+  'goblin-1': 'bg-goblin-1-dark',
+  'goblin-2': 'bg-goblin-2-dark',
+  'goblin-3': 'bg-goblin-3-dark',
+  'goblin-4': 'bg-goblin-4-dark',
 }
 
 /**

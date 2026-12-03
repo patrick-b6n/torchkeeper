@@ -53,12 +53,20 @@ describe('boss panel', () => {
     expect(game().boss).toMatchObject({ id: 'dragon', markers: [8, 8] })
     expect(steps()).toBe(1)
     expect(screen.queryByRole('region', { name: 'Lair' })).not.toBeInTheDocument()
-    expect(boss()).toHaveTextContent('Health 16 of 16')
+    const health = within(boss()).getByRole('region', { name: 'Health' })
+    expect(health).toHaveTextContent('16 / of 16')
+    expect(health).toHaveTextContent('Marker 1: 8')
     expect(boss()).toHaveTextContent('MeleeAttack +4')
     expect(boss()).toHaveTextContent('Spell−2 Focus')
-    expect(boss()).toHaveTextContent('Inferno:')
-    expect(boss()).toHaveTextContent('Scorch:')
     expect(screen.getByRole('heading', { name: 'Dragon' })).toHaveFocus()
+
+    // The abilities are behind the spell button.
+    expect(boss()).not.toHaveTextContent('Inferno:')
+    await user.click(within(boss()).getByRole('button', { name: 'Abilities of Dragon' }))
+    const abilities = screen.getByRole('dialog', { name: 'Dragon' })
+    expect(abilities).toHaveTextContent('Inferno:')
+    expect(abilities).toHaveTextContent('Scorch:')
+    await user.click(within(abilities).getByRole('button', { name: 'Close' }))
 
     act(() => undo())
     expect(game()).toMatchObject({ act: 1, torch: 12, boss: null })
@@ -74,23 +82,30 @@ describe('boss panel', () => {
     for (let i = 0; i < 8; i++) await user.click(damage())
     expect(game().boss!.markers).toEqual([4, 4])
     expect(damage()).toBeDisabled()
-    expect(damage()).toHaveAccessibleDescription(/^Place an altar marker/)
+    expect(boss()).toHaveTextContent('Marker 1: 4 · stopped')
 
-    const toggle = within(boss()).getByRole('button', { name: /^Altar marker: ?Space 3$/ })
-    expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    await user.click(toggle)
-    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    const place = within(boss()).getByRole('button', { name: 'Place altar marker on 3' })
+    await user.click(place)
+    expect(game().boss!.coveredAltars).toEqual([3])
+    expect(screen.getByText('Altar marker placed on 3.')).toBeInTheDocument()
     expect(damage()).toBeEnabled()
+    // No altar left ahead: the button is gone.
+    expect(
+      within(boss()).queryByRole('button', { name: /^Place altar marker/ }),
+    ).not.toBeInTheDocument()
 
     await user.click(damage())
     expect(game().boss!.markers).toEqual([3, 4])
     expect(screen.getByText('Dragon: marker 1 at 3.')).toBeInTheDocument()
-    // A marker stands on the altar now, so the altar marker can't be taken off.
-    expect(toggle).toBeDisabled()
 
     await user.click(heal())
     expect(game().boss!.markers).toEqual([4, 4])
-    expect(toggle).toBeEnabled()
+
+    // Undo takes the altar marker back too.
+    act(() => undo())
+    act(() => undo())
+    act(() => undo())
+    expect(game().boss!.coveredAltars).toEqual([])
   })
 
   it('the last hit wins the game and shows the victory alert; Undo takes it back', async () => {

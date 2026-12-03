@@ -6,6 +6,7 @@ import { ArtSlot } from '@/components/theme/ArtSlot'
 import { Counter } from '@/components/theme/Counter'
 import { Panel } from '@/components/theme/Panel'
 import { SEAT_TONES } from '@/components/theme/seats'
+import { SpellButton } from '@/components/theme/SpellButton'
 import { Button } from '@/components/ui/button'
 import { REST } from '@/data'
 import {
@@ -16,20 +17,22 @@ import {
   restHero,
   type HeroState,
 } from '@/game'
+import { localized } from '@/i18n/localized'
 import { cn } from '@/lib/utils'
 import { m } from '@/paraglide/messages'
 import { useGameStore } from '@/store/game'
 
-import { HeroAbilityReminder, HeroStats } from './HeroDetails'
+import { HeroAbilityDetails, HeroStats } from './HeroDetails'
 import { heroView } from './heroView'
 
 const step = (next: number, current: number): 1 | -1 => (next > current ? 1 : -1)
 
 /**
- * One hero at the table: art, name, class and player, Health and Focus counters with a
- * numbered track, Rest, the equipment button (#9), the read-only stats and the ability
- * reminder. Every button is one
- * undo step. Value changes are announced by `HeroArea`, which knows the hero's name.
+ * One hero at the table: the banner ("Sir Lanon by Anna"), art with the read-only stats and
+ * the class next to it, Health and Focus counters with a numbered track, Rest and the
+ * equipment button (#9). The ability is behind the spell button on the top edge. Every
+ * button is one undo step. Value changes are announced by `HeroArea`, which knows the
+ * hero's name.
  */
 export function HeroPanel({ hero }: { hero: HeroState }) {
   const apply = useGameStore((s) => s.apply)
@@ -37,6 +40,7 @@ export function HeroPanel({ hero }: { hero: HeroState }) {
   const down = isUnconscious(hero)
   const titleId = useId()
   const stateId = useId()
+  const tone = SEAT_TONES[hero.seat] ?? 'red'
 
   return (
     <Panel
@@ -44,10 +48,23 @@ export function HeroPanel({ hero }: { hero: HeroState }) {
       aria-describedby={down ? stateId : undefined}
       title={
         <h3 id={titleId} className="truncate">
-          {view.name}
+          {hero.playerName
+            ? m.hero_banner_by({ name: view.name, player: hero.playerName })
+            : view.name}
         </h3>
       }
-      titleTone={SEAT_TONES[hero.seat] ?? 'red'}
+      titleTone={tone}
+      action={
+        view.ability && (
+          <SpellButton
+            label={m.hero_ability_open({ name: view.name, ability: localized(view.ability.name) })}
+            title={view.name}
+            tone={tone}
+          >
+            <HeroAbilityDetails ability={view.ability} />
+          </SpellButton>
+        )
+      }
       data-unconscious={down || undefined}
       className={cn(
         'h-full gap-3 p-3 pt-8 transition-shadow motion-reduce:transition-none',
@@ -56,7 +73,7 @@ export function HeroPanel({ hero }: { hero: HeroState }) {
     >
       <div className="@container flex flex-col gap-2.5">
         {/* Fixed height: falling unconscious must not move the buttons under a finger. */}
-        <div className="flex h-14 items-center gap-3">
+        <div className="flex min-h-14 items-center gap-3">
           <div className="relative size-14 shrink-0">
             <ArtSlot
               name={`hero-${view.artId}`}
@@ -69,13 +86,9 @@ export function HeroPanel({ hero }: { hero: HeroState }) {
               <SkullIcon className="absolute inset-0 m-auto size-9 drop-shadow-[0_2px_2px_rgb(0_0_0/0.8)]" />
             )}
           </div>
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <HeroStats hero={view} className="leading-tight" />
             <span className="truncate text-sm leading-tight text-ink-muted">{view.title}</span>
-            {hero.playerName && (
-              <span className="truncate text-sm leading-tight font-semibold text-ink">
-                {m.hero_player({ name: hero.playerName })}
-              </span>
-            )}
             {down && (
               <span
                 id={stateId}
@@ -129,10 +142,7 @@ export function HeroPanel({ hero }: { hero: HeroState }) {
             </Button>
             <EquipmentButton hero={hero} />
           </div>
-          <HeroStats hero={view} />
         </div>
-
-        {view.ability && <HeroAbilityReminder ability={view.ability} />}
       </div>
     </Panel>
   )

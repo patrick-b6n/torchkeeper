@@ -425,5 +425,17 @@
   "history_clear_confirm_title": "Verlauf löschen?",
   "history_clear_confirm_body": "Alle beendeten Partien und ihre Summen werden gelöscht. Das lässt sich nicht rückgängig machen.",
   "history_clear_confirm_action": "Verlauf löschen",
-  "history_cleared": "Verlauf gelöscht."
+  "history_cleared": "Verlauf gelöscht.",
+  "hero_banner_by": "{name} von {player}",
+  "hero_ability_open": "Fähigkeit von {name}: {ability}",
+  "minion_action_open": "Gegneraktion von {name}",
+  "goblin_appears": "Goblin erscheint",
+  "goblin_pick_title": "Welchen Goblin habt ihr gezogen?",
+  "goblin_behaviour_open": "Verhalten von Goblin {spot}, {name}",
+  "goblin_spot": "Goblin {spot}",
+  "boss_abilities_open": "Fähigkeiten von {name}",
+  "boss_abilities_title": "{name}: Fähigkeiten",
+  "boss_place_altar": "Altarmarker auf {space} legen",
+  "boss_marker_stopped": "blockiert",
+  "alert_goblin_pick": "Welchen Goblin habt ihr vom Stapel gezogen?"
 }

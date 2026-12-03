@@ -117,16 +117,22 @@ function AppMenu({ showStyleguide }: { showStyleguide: boolean }) {
 export function AppHeader({ showStyleguide }: { showStyleguide: boolean }) {
   const view = useUiStore((s) => s.view)
   const game = useGame()
+  // On the game screen the header holds only Undo and the menu; the board needs the room.
+  const inGame = view === 'game' && game !== null
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b-4 border-wood-900 bg-stone-950/85 px-3 shadow-[0_4px_16px_rgb(0_0_0/0.5)] backdrop-blur-sm">
-      <h1 className="mr-auto flex min-w-0 items-center gap-2 text-xl font-black text-torch-300 sm:text-2xl">
+      <h1
+        className={cn(
+          'mr-auto flex min-w-0 items-center gap-2 text-xl font-black text-torch-300 sm:text-2xl',
+          inGame && 'sr-only',
+        )}
+      >
         <TorchIcon className="size-8 shrink-0 animate-flicker" />
-        <span className={cn('truncate', view === 'game' && game && 'max-sm:sr-only')}>
-          {m.app_title()}
-        </span>
+        <span className="truncate">{m.app_title()}</span>
       </h1>
-      {view === 'game' && game && <UndoButton className="sm:min-w-36" />}
+      {inGame && <span aria-hidden className="mr-auto" />}
+      {inGame && <UndoButton className="sm:min-w-36" />}
       <AppMenu showStyleguide={showStyleguide} />
     </header>
   )

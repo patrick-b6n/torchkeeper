@@ -48,6 +48,7 @@ export {
   isBossBlocked,
   isBossDefeated,
   isMarkerBlocked,
+  nextAltarToCover,
   nextBossMarker,
   setAltarCovered,
 } from './boss'
@@ -55,6 +56,7 @@ export {
   addMinion,
   changeMinionHealth,
   CUSTOM_MINION_NAME_MAX_LENGTH,
+  canEnterLair,
   isLairOpen,
   isValidCustomMinion,
   minionsInPlay,

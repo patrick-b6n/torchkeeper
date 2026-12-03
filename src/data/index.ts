@@ -12,6 +12,7 @@ export {
   bossById,
   GOBLIN_HEALTH,
   GOBLINS,
+  goblinById,
   goblinBySlot,
   MINIONS,
   minionById,

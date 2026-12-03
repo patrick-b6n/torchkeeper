@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { AltarIcon } from '@/components/icons/icons'
 import { ArtSlot } from '@/components/theme/ArtSlot'
 import { Banner } from '@/components/theme/Banner'
-import { Button } from '@/components/ui/button'
+import { CloseButton } from '@/components/theme/CloseButton'
 import { BOSSES } from '@/data'
 import { localized } from '@/i18n/localized'
 import { cn } from '@/lib/utils'
@@ -57,9 +57,7 @@ export function BossPicker({
               </Dialog.Title>
             </Banner>
             <Dialog.Close asChild>
-              <Button variant="wood" className="ml-auto">
-                {m.equip_close()}
-              </Button>
+              <CloseButton label={m.equip_close()} />
             </Dialog.Close>
           </div>
           <div className="flex flex-col gap-3 overflow-y-auto overscroll-contain p-3 sm:p-4">

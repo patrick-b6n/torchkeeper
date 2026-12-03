@@ -73,6 +73,18 @@ export interface MinionState {
   readonly killed: boolean
 }
 
+/**
+ * A goblin on the table. The stack has 6 goblin cards of 4 types, so a type can be in play
+ * twice. The number and colour come from the mat spot it took (the lowest free one when it
+ * joined), the name, Defense and behaviour from the drawn type.
+ */
+export interface GoblinInPlay {
+  /** Numbered goblin spot on the mat, 1–4. */
+  readonly spot: GoblinSlot
+  /** A goblin id from `@/data` (the drawn type). */
+  readonly goblinId: string
+}
+
 export interface BossState {
   readonly id: string
   /** One health marker per hero, 0..BOSS_HEALTH_MAX, in damage order. */
@@ -122,8 +134,8 @@ export interface Game {
   readonly heroes: readonly HeroState[]
   /** Torch position as a play-order index into the act's layout (0 = top-left, last = skull). */
   readonly torch: number
-  /** Goblin slots in play, ascending. */
-  readonly goblins: readonly GoblinSlot[]
+  /** Goblins in play, one per numbered spot on the mat, ascending by spot. */
+  readonly goblins: readonly GoblinInPlay[]
   /** Minions in order of appearance (left to right on the table). */
   readonly minions: readonly MinionState[]
   /** Filled Lair heart slots; there are `lairHeartSlots(heroCount)` of them. */
