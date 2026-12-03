@@ -34,9 +34,14 @@ export function SpellButton({
           // 44 px on purpose (WCAG minimum): it sits on the panel edge, a 56 px one covered
           // the content. The 56 px check in e2e/a11y.spec.ts skips it.
           data-tap-exempt
-          className="grid size-11 cursor-pointer place-items-center rounded-full border-2 border-wood-900 bg-linear-to-b from-[#5a4330] to-[#3b2a1c] bg-clip-padding text-parchment-50 shadow-[0_3px_10px_rgb(0_0_0/0.35)] transition-[filter,transform] hover:brightness-125 active:translate-y-px"
+          className="group relative grid size-11 cursor-pointer place-items-center overflow-hidden rounded-full border-2 border-wood-900 bg-linear-to-b from-[#5a4330] to-[#3b2a1c] bg-clip-padding text-parchment-50 shadow-[0_3px_10px_rgb(0_0_0/0.35)] transition-[filter,transform] hover:brightness-125 active:translate-y-px"
         >
-          <WandSparkles aria-hidden className="size-[22px]" />
+          {/* A light sweeps across while the button is hovered or focused. */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 animate-sheen bg-linear-to-r from-transparent via-parchment-50/35 to-transparent opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          />
+          <WandSparkles aria-hidden className="relative size-[22px]" />
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>

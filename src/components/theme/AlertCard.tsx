@@ -92,12 +92,12 @@ export function AlertCard({
           onCloseAutoFocus={returnFocus}
           className={cn(
             'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(92vw,30rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[18px_12px_20px_11px/13px_19px_11px_18px] tk-parchment text-center',
-            'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+            'animate-card-drop shadow-[0_24px_60px_rgb(0_0_0/0.7)]',
           )}
         >
           {/* Header as on every modal: banner left, × right */}
           <div className="flex items-center justify-between gap-3 border-b-2 border-wood-900/30 p-3 pl-4">
-            <Banner tone={tone} className="min-w-0 text-xl">
+            <Banner tone={tone} className="min-w-0 origin-left animate-unfurl text-xl">
               <AlertDialog.Title asChild>
                 <span className="min-w-0 break-words">{title}</span>
               </AlertDialog.Title>
@@ -110,12 +110,16 @@ export function AlertCard({
           </div>
           <div className="flex flex-col items-center gap-4 overflow-y-auto overscroll-contain px-6 pt-4 pb-6">
             {badge && <p className="text-sm font-semibold text-ink-muted">{badge}</p>}
-            {icon && <div className="[&_svg]:size-16">{icon}</div>}
+            {icon && (
+              <div className="relative grid animate-icon-pop place-items-center [&_svg]:size-16">
+                {icon}
+              </div>
+            )}
             <AlertDialog.Description asChild>
-              <div className="w-full text-lg text-ink">{children}</div>
+              <div className="w-full animate-rise text-lg text-ink">{children}</div>
             </AlertDialog.Description>
             {(primaryAction || footer) && (
-              <div className="flex w-full flex-col gap-3">
+              <div className="flex w-full animate-rise flex-col gap-3 [animation-delay:0.55s]">
                 {primaryAction && <div data-card-primary>{primaryAction}</div>}
                 {footer}
               </div>

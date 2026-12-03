@@ -78,12 +78,12 @@ export function HeroPanel({ hero }: { hero: HeroState }) {
             <ArtSlot
               name={`hero-${view.artId}`}
               className={cn(
-                'size-full rounded-[10px_7px_11px_6px] shadow-[inset_0_0_0_2px_rgb(0_0_0/0.35)]',
+                'size-full rounded-[10px_7px_11px_6px] shadow-[inset_0_0_0_2px_rgb(0_0_0/0.35)] transition-[opacity,filter] duration-700',
                 down && 'opacity-50 grayscale',
               )}
             />
             {down && (
-              <SkullIcon className="absolute inset-0 m-auto size-9 drop-shadow-[0_2px_2px_rgb(0_0_0/0.8)]" />
+              <SkullIcon className="absolute inset-0 m-auto size-9 animate-icon-pop drop-shadow-[0_2px_2px_rgb(0_0_0/0.8)]" />
             )}
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">

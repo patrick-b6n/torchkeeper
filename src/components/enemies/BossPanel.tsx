@@ -107,7 +107,16 @@ const SEGMENT_COLUMNS: Record<number, string> = {
   4: '@sm:grid-cols-2 @3xl:grid-cols-4',
 }
 
-function HealthSegments({ boss, data }: { boss: BossState; data: Boss }) {
+function HealthSegments({
+  boss,
+  data,
+  revealed,
+}: {
+  boss: BossState
+  data: Boss
+  /** The boss just entered: the cells grow in one after another. */
+  revealed: boolean
+}) {
   return (
     <ol className={cn('grid gap-3.5', SEGMENT_COLUMNS[boss.markers.length])}>
       {boss.markers.map((value, index) => {
@@ -134,7 +143,13 @@ function HealthSegments({ boss, data }: { boss: BossState; data: Boss }) {
                         space <= value
                           ? 'bg-linear-to-b from-[#e2463d] to-health-dark shadow-[inset_0_2px_0_rgb(255_255_255/0.25)]'
                           : 'bg-stone-500/35',
+                        revealed && 'animate-grow',
                       )}
+                      style={
+                        revealed
+                          ? { animationDelay: `${0.7 + (index * BOSS_HEALTH_MAX + space) * 0.03}s` }
+                          : undefined
+                      }
                     >
                       {altar !== null && (
                         <>
@@ -206,17 +221,22 @@ function Ability({
 }
 
 /** Says what changed on the boss (also after Undo) in one polite live region. */
-function useBossAnnouncement(game: Game, name: string): string {
+function useBossAnnouncement(game: Game, name: string): { message: string; revealed: boolean } {
   const [seen, setSeen] = useState(game)
   const [message, setMessage] = useState('')
+  // True once the boss entered in this session, so the reveal plays then and not on load.
+  const [revealed, setRevealed] = useState(false)
   if (seen !== game) {
     // Adjusting state while rendering, React's pattern for reacting to a changed prop.
     setSeen(game)
     const before = seen.boss
     const after = game.boss
+    if (seen.id !== game.id || !after) setRevealed(false)
     if (seen.id !== game.id) setMessage('')
-    else if (!before && after) setMessage(m.boss_announce_enter({ boss: name }))
-    else if (before && after && before !== after) {
+    else if (!before && after) {
+      setMessage(m.boss_announce_enter({ boss: name }))
+      setRevealed(true)
+    } else if (before && after && before !== after) {
       const changed = after.markers.findIndex((value, i) => value !== before.markers[i])
       const added = after.coveredAltars.find((s) => !before.coveredAltars.includes(s))
       const removed = before.coveredAltars.find((s) => !after.coveredAltars.includes(s))
@@ -232,7 +252,7 @@ function useBossAnnouncement(game: Game, name: string): string {
       else if (removed !== undefined) setMessage(m.boss_announce_altar_off({ space: removed }))
     }
   }
-  return message
+  return { message, revealed }
 }
 
 /**
@@ -251,7 +271,7 @@ export function BossPanel({ game }: { game: Game }) {
   const boss = game.boss
   const data = boss ? bossById(boss.id) : undefined
   const name = data ? localized(data.name) : ''
-  const message = useBossAnnouncement(game, name)
+  const { message, revealed } = useBossAnnouncement(game, name)
   if (game.act !== 2 || !boss || !data) return null
 
   const playing = game.status === 'playing'
@@ -267,7 +287,11 @@ export function BossPanel({ game }: { game: Game }) {
       variant="stone"
       aria-labelledby={BOSS_HEADING_ID}
       title={
-        <h3 id={BOSS_HEADING_ID} tabIndex={-1} className="focus:outline-none">
+        <h3
+          id={BOSS_HEADING_ID}
+          tabIndex={-1}
+          className={cn('focus:outline-none', revealed && 'inline-block animate-slam')}
+        >
           {name}
         </h3>
       }
@@ -288,7 +312,7 @@ export function BossPanel({ game }: { game: Game }) {
           />
         </SpellButton>
       }
-      className="gap-4 p-3 pt-9 sm:p-4 sm:pt-9"
+      className={cn('gap-4 p-3 pt-9 sm:p-4 sm:pt-9', revealed && 'animate-quake')}
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <ArtSlot
@@ -319,7 +343,7 @@ export function BossPanel({ game }: { game: Game }) {
           <p className="sr-only">
             {total} / {m.counter_of()} {max}
           </p>
-          <HealthSegments boss={boss} data={data} />
+          <HealthSegments boss={boss} data={data} revealed={revealed} />
         </div>
         <Button
           variant="secondary"

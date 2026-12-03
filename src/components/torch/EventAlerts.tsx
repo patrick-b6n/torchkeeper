@@ -22,6 +22,8 @@ import { undo, useGameStore } from '@/store/game'
 import { useSettingsStore } from '@/store/settings'
 import { useUiStore } from '@/store/ui'
 
+import { DefeatFlourish, VictoryFlourish } from './EndingFlourish'
+
 const TITLE: Record<GameAlertKind, () => string> = {
   goblin: m.alert_goblin_title,
   enemy: m.alert_enemy_title,
@@ -237,7 +239,15 @@ export function EventAlerts({ game }: { game: Game }) {
           open
           title={TITLE[alert.kind]()}
           tone={TONE[alert.kind]}
-          icon={<AlertIcon />}
+          icon={
+            alert.kind === 'victory' ? (
+              <VictoryFlourish />
+            ) : alert.kind === 'defeat' ? (
+              <DefeatFlourish cause={game.defeatCause} />
+            ) : (
+              <AlertIcon />
+            )
+          }
           badge={[
             count > 1 ? m.alert_queue({ index: 1, count }) : '',
             alert.kind === 'defeat' || alert.kind === 'victory'

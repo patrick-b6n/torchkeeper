@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 
 import { EnemyActionIcon, GoblinIcon, SkullIcon, TorchIcon } from '@/components/icons/icons'
 import { HERO_COUNTS, type HeroCount, type TorchLayout, type TorchSpace } from '@/data'
@@ -48,6 +48,22 @@ function spaceLabel(space: TorchSpace, state: SpaceState, heroCount: HeroCount):
 }
 
 /**
+ * The spaces the torch just left when it moved forward, so they can flash and char once.
+ * Nothing chars on load, on a new act or when the torch goes back (Undo, the manual fix).
+ */
+function useJustBurnt(layout: TorchLayout, torch: number): number[] {
+  const [seen, setSeen] = useState({ layout, torch })
+  const [burnt, setBurnt] = useState<number[]>([])
+  if (seen.layout !== layout || seen.torch !== torch) {
+    // Adjusting state while rendering, React's pattern for reacting to a changed prop.
+    setSeen({ layout, torch })
+    const forward = seen.layout === layout && torch > seen.torch
+    setBurnt(forward ? Array.from({ length: torch - seen.torch }, (_, i) => seen.torch + i) : [])
+  }
+  return burnt
+}
+
+/**
  * The current act's track in one straight line, in play order (the mat's 3-row snake
  * unrolled). Event spaces carry an icon (goblin, enemy diamond, skull), the torch marker
  * sits on the current space, and small numbers mark the start spaces for 2, 3 and 4
@@ -66,6 +82,7 @@ export function TorchTrack({
   className?: string
 }) {
   const top = startSpace(layout, heroCount)
+  const burnt = useJustBurnt(layout, torch)
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>
@@ -74,7 +91,7 @@ export function TorchTrack({
         // Scrolls sideways on a phone, so it must be reachable with the keyboard.
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="grid gap-1 overflow-x-auto overscroll-x-contain rounded-md px-1 pt-2 pb-2"
+        className="grid gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-md px-2 pt-3 pb-3"
         style={{
           gridTemplateColumns: `repeat(${layout.spaces.length}, minmax(2.125rem, 1fr))`,
         }}
@@ -102,6 +119,7 @@ export function TorchTrack({
                     ? 'border-health-dark bg-stone-900'
                     : 'border-stone-950/70 bg-stone-700',
                 state === 'passed' && 'bg-stone-900 opacity-55',
+                state === 'passed' && burnt.includes(space.index) && 'animate-char',
                 state === 'unused' &&
                   'bg-stone-950/60 [background-image:repeating-linear-gradient(135deg,transparent_0_5px,rgb(0_0_0/0.35)_5px_8px)] opacity-35',
               )}
@@ -109,7 +127,12 @@ export function TorchTrack({
               <span className="sr-only">{spaceLabel(space, state, heroCount)}</span>
               <span aria-hidden className="contents">
                 {state === 'here' ? (
-                  <TorchIcon className="animate-flicker" />
+                  <>
+                    <span className="pointer-events-none absolute inset-0 animate-ring rounded-[9px_7px_10px_6px] border-2 border-torch-300" />
+                    <span className="flex size-[62%] animate-hop items-center justify-center">
+                      <TorchIcon className="size-full! origin-bottom animate-flame" />
+                    </span>
+                  </>
                 ) : (
                   (spaceIcon(space) ?? (
                     <span className="text-lg leading-none font-bold text-stone-300/70">

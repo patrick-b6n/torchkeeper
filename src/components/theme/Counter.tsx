@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -31,6 +31,18 @@ type CounterProps = {
   className?: string
 }
 
+/** Which way the value last moved; nothing on first render. */
+function useRoll(value: number): 'up' | 'down' | null {
+  const [seen, setSeen] = useState(value)
+  const [roll, setRoll] = useState<'up' | 'down' | null>(null)
+  if (seen !== value) {
+    // Adjusting state while rendering, React's pattern for reacting to a changed prop.
+    setSeen(value)
+    setRoll(value > seen ? 'up' : 'down')
+  }
+  return roll
+}
+
 /**
  * A value with big −1 / +1 buttons. Only ±1 steps (#1): no chips, no tap-to-set.
  * Meant to sit on a parchment panel.
@@ -50,6 +62,7 @@ export function Counter({
   const atMin = value <= min
   const atMax = max !== undefined && value >= max
   const t = TONE[tone]
+  const roll = useRoll(value)
 
   return (
     <fieldset className={cn('m-0 flex min-w-0 flex-col gap-2 border-0 p-0', className)}>
@@ -75,7 +88,17 @@ export function Counter({
             t.value,
           )}
         >
-          <span className="text-5xl leading-none">{value}</span>
+          {/* Keyed by the value, so the new number rolls in from the side it moved to. */}
+          <span
+            key={value}
+            className={cn(
+              'inline-block text-5xl leading-none',
+              roll === 'up' && 'animate-roll-up',
+              roll === 'down' && 'animate-roll-down',
+            )}
+          >
+            {value}
+          </span>
           {max !== undefined && (
             <span className="text-2xl text-ink-muted">
               <span aria-hidden="true"> / </span>
