@@ -54,10 +54,8 @@ export {
 export {
   addMinion,
   changeMinionHealth,
-  CUSTOM_MINION_NAME_MAX_LENGTH,
   canEnterLair,
   isLairOpen,
-  isValidCustomMinion,
   minionsInPlay,
   removeMinion,
 } from './minions'

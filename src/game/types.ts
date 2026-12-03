@@ -55,19 +55,11 @@ export interface HeroState {
   readonly stats: HeroStatsCounters
 }
 
-export interface CustomMinion {
-  readonly name: string
-  readonly health: number
-  readonly defense: number
-  readonly speed: number
-}
-
 export interface MinionState {
   /** Unique within the game (from `Game.seq`). */
   readonly uid: number
-  /** A minion id from `@/data`, or `null` for a custom one. */
-  readonly minionId: string | null
-  readonly custom: CustomMinion | null
+  /** A minion id from `@/data`. */
+  readonly minionId: string
   readonly health: number
   readonly maxHealth: number
   /** Killed minions stay in the list so the board keeps its order; they are shown as defeated. */

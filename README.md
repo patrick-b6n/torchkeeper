@@ -42,7 +42,7 @@ There is one dark, torchlit theme (no light mode). Its colour tokens are CSS var
 
 - Icons: `src/components/icons/` is the app's own flat SVG set. `ICONS` in `registry.ts` gives each icon a localized name. An icon is decorative unless you pass `title`.
 - Components: `src/components/theme/` holds `Panel` (parchment, stone or wood, with an optional banner title and frame), `Banner`, `IconBadge`, `Counter` (±1 only), `AlertCard` (a modal that must be dismissed) and `ArtSlot`. `Button` has torchlit variants, and every size is at least 56px tall.
-- **Art slots:** `<ArtSlot name="…" />` shows `public/art/<name>.webp` when that file exists and the CSS/SVG fallback otherwise. Slot names are `background`, `panel-frame`, `hero-<id>` (plus `hero-custom`), `minion-<id>` (plus `minion-custom`), `boss-<id>` and `goblin-1` … `goblin-4`. The list of existing files is built at build time (and is live in dev), so missing art never causes a 404.
+- **Art slots:** `<ArtSlot name="…" />` shows `public/art/<name>.webp` when that file exists and the CSS/SVG fallback otherwise. Slot names are `background`, `panel-frame`, `hero-<id>`, `minion-<id>`, `boss-<id>` and `goblin-1` … `goblin-4`. The list of existing files is built at build time (and is live in dev), so missing art never causes a 404.
 - **Art prompts:** [`docs/art-prompts.md`](docs/art-prompts.md) has an image-generator prompt, size and file name for every slot, and the steps to convert and drop a picture in. A test fails if a slot is missing from it.
 - In dev (`pnpm dev`) the nav has a **Styleguide** button that shows every component and icon. It is left out of production builds.
 
@@ -104,8 +104,8 @@ badges ("Bear 2/4 · Melee attacks +1.") are reminders only; no stat changes. Ru
 
 `src/components/enemies/` holds the enemy areas below the heroes: the boss, the goblins and the
 minions, with the locked Lair in a narrow column next to them from `lg`. **Minion appears** opens a picker with the 8 base minions (sorted by name in
-the current language; types already in play are marked "In play" but can still be picked) and
-a custom minion form (name, Health, Defense, Speed). Minions are listed left to right in order
+the current language; types already in play are marked "In play" but can still be picked).
+Minions are listed left to right in order
 of appearance, numbered as the Enemy Action alert activates them. Each card shows its number, art,
 Defense and Speed, with the Health bar (±1 only, `HealthBar`) on its own line below; the enemy action is behind
 the spell button. **Minion appears** sits at the bottom right of the panel. **At 0 Health the minion is killed in

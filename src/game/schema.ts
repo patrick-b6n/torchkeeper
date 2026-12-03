@@ -6,7 +6,7 @@ import type { Game } from './types'
  * Version of the saved `Game` shape. Bump it whenever `Game` changes in a way old saves
  * don't match, and teach `migrateGame` to upgrade the previous version.
  */
-export const GAME_SCHEMA_VERSION = 4
+export const GAME_SCHEMA_VERSION = 5
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
@@ -37,7 +37,26 @@ export function migrateGame(value: unknown, version: number): Game | null {
   if (version < 2) value = v1ToV2(value)
   if (version < 3) value = v2ToV3(value)
   if (version < 4) value = v3ToV4(value)
+  if (version < 5) value = v4ToV5(value)
   return isGame(value) ? value : null
+}
+
+/**
+ * Version 5 dropped custom minions (#23): every minion is one from `@/data`. A custom minion
+ * in a saved game is taken off the table; its kill, torch move and Lair slot stay. The
+ * others lose the unused `custom` field.
+ */
+function v4ToV5(value: unknown): unknown {
+  if (!isObject(value) || !Array.isArray(value.minions)) return value
+  const minions: unknown[] = value.minions
+  return {
+    ...value,
+    minions: minions.flatMap((minion) => {
+      if (!isObject(minion) || typeof minion.minionId !== 'string') return []
+      const { custom: _custom, ...rest } = minion
+      return [rest]
+    }),
+  }
 }
 
 /**

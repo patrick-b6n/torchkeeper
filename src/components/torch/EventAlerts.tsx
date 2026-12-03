@@ -125,14 +125,13 @@ function EnemyBody({ game }: { game: Game }) {
           ) : (
             <ul className="flex flex-col gap-1 text-base">
               {minions.map((minion) => {
-                const data = minion.minionId ? minionById(minion.minionId) : undefined
+                const data = minionById(minion.minionId)
                 return (
                   <li key={minion.uid}>
                     <span className="font-semibold">
-                      {data ? localized(data.name) : minion.custom?.name}
+                      {data ? localized(data.name) : minion.minionId}
                     </span>
-                    {': '}
-                    {data ? localized(data.enemyAction) : m.alert_enemy_custom()}
+                    {data && `: ${localized(data.enemyAction)}`}
                   </li>
                 )
               })}

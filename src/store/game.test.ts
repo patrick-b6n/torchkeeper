@@ -73,7 +73,10 @@ describe('game store', () => {
     const store = useGameStore.getState()
     store.startGame(SETUP)
     store.apply((g) => ({ ...g, torch: 15 }))
-    store.apply((g) => addMinion(g, { custom: { name: 'Rat', health: 1, defense: 1, speed: 1 } }))
+    store.apply((g) => {
+      const next = addMinion(g, { minionId: 'ogre' })
+      return { ...next, minions: next.minions.map((x) => ({ ...x, health: 1 })) }
+    })
     const before = useGameStore.getState().game
     store.apply((g) => changeMinionHealth(g, 0, -1))
     expect(useGameStore.getState().game).toMatchObject({ torch: 9, lairFilled: 1 })

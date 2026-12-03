@@ -13,7 +13,6 @@ import {
   isLairOpen,
   isUnconscious,
   migrateGame,
-  isValidCustomMinion,
   minionsInPlay,
   nudgeTorch,
   removeMinion,
@@ -196,17 +195,21 @@ describe('torch', () => {
   })
 })
 
+/** Adds an Ogre already down to `health`, so a test can kill it in a step or two. */
+function addHurtOgre(game: Game, health = 1): Game {
+  const next = addMinion(game, { minionId: 'ogre' })
+  return { ...next, minions: next.minions.map((m) => (m.uid === game.seq ? { ...m, health } : m)) }
+}
+
 describe('minions', () => {
   const base = { ...createGame(TWO, OPTS), torch: 16 }
   const serpent = minionById('dire-serpent')!
 
   it('appear left to right with their printed Health', () => {
-    const game = addMinion(addMinion(base, { minionId: serpent.id }), {
-      custom: { name: 'Rat', health: 2, defense: 1, speed: 1 },
-    })
+    const game = addMinion(addMinion(base, { minionId: serpent.id }), { minionId: 'ogre' })
     expect(game.minions.map((m) => [m.uid, m.minionId, m.health])).toEqual([
       [0, serpent.id, serpent.health],
-      [1, null, 2],
+      [1, 'ogre', minionById('ogre')!.health],
     ])
     expect(game.seq).toBe(2)
   })
@@ -218,7 +221,7 @@ describe('minions', () => {
   })
 
   it('killing one moves the torch +6, fills a Lair slot and counts the kill, all at once', () => {
-    let game = addMinion(base, { custom: { name: 'Rat', health: 2, defense: 1, speed: 1 } })
+    let game = addHurtOgre(base, 2)
     game = changeMinionHealth(game, 0, -1)
     expect(game.torch).toBe(16)
     const killed = changeMinionHealth(game, 0, -1)
@@ -235,7 +238,7 @@ describe('minions', () => {
   it('the +6 is clamped to the start space and the Lair slots stop at the hero count', () => {
     let game = { ...base, torch: 9 }
     for (let uid = 0; uid < 3; uid++) {
-      game = addMinion(game, { custom: { name: `M${uid}`, health: 1, defense: 1, speed: 1 } })
+      game = addHurtOgre(game)
       game = changeMinionHealth(game, uid, -1)
     }
     expect(game.torch).toBe(7)
@@ -246,7 +249,6 @@ describe('minions', () => {
 })
 
 describe('minion kills (#11)', () => {
-  const rat = { name: 'Rat', health: 1, defense: 1, speed: 1 }
   const setups: [number, GameSetup][] = [
     [2, TWO],
     [3, { seats: FOUR.seats.slice(0, 3) }],
@@ -257,7 +259,7 @@ describe('minion kills (#11)', () => {
     let game = { ...createGame(setup, OPTS), torch: 20 }
     for (let uid = 0; uid < heroes + 1; uid++) {
       expect(isLairOpen(game)).toBe(uid >= heroes)
-      game = changeMinionHealth(addMinion(game, { custom: rat }), uid, -1)
+      game = changeMinionHealth(addHurtOgre(game), uid, -1)
     }
     expect(lairHeartSlots(game.heroCount)).toBe(heroes)
     expect(game.lairFilled).toBe(heroes)
@@ -268,18 +270,18 @@ describe('minion kills (#11)', () => {
   it.each(setups)('a kill near the start space stops there (%i heroes)', (_, setup) => {
     const start = startSpace(activeTorchLayout(1), createGame(setup, OPTS).heroCount)
     let game = { ...createGame(setup, OPTS), torch: start + 2 }
-    game = changeMinionHealth(addMinion(game, { custom: rat }), 0, -1)
+    game = changeMinionHealth(addHurtOgre(game), 0, -1)
     expect(game.torch).toBe(start)
     expect(game.lairFilled).toBe(1)
     // Already on the start space: the kill still fills a slot and counts.
-    game = changeMinionHealth(addMinion(game, { custom: rat }), 1, -1)
+    game = changeMinionHealth(addHurtOgre(game), 1, -1)
     expect(game.torch).toBe(start)
     expect(game.lairFilled).toBe(2)
   })
 
   it('moving the torch back fires no events, even across event spaces', () => {
     let game = { ...createGame(FOUR, OPTS), torch: 18 }
-    game = changeMinionHealth(addMinion(game, { custom: rat }), 0, -1)
+    game = changeMinionHealth(addHurtOgre(game), 0, -1)
     expect(game.torch).toBe(12)
     expect(game.alerts).toEqual([])
     expect(game.status).toBe('playing')
@@ -302,7 +304,7 @@ describe('minion kills (#11)', () => {
   })
 
   it('removes only defeated minions and keeps the kill counted', () => {
-    let game = addMinion(addMinion(createGame(TWO, OPTS), { custom: rat }), { minionId: 'ogre' })
+    let game = addMinion(addHurtOgre(createGame(TWO, OPTS)), { minionId: 'troll' })
     expect(removeMinion(game, 1)).toBe(game)
     expect(removeMinion(game, 99)).toBe(game)
     game = changeMinionHealth(game, 0, -1)
@@ -310,17 +312,6 @@ describe('minion kills (#11)', () => {
     expect(removed.minions.map((m) => m.uid)).toEqual([1])
     expect(removed.stats.minionsKilled).toBe(1)
     expect(removed.lairFilled).toBe(1)
-  })
-
-  it('checks and trims custom minions', () => {
-    const base = createGame(TWO, OPTS)
-    expect(isValidCustomMinion(rat)).toBe(true)
-    expect(isValidCustomMinion({ ...rat, name: '  ' })).toBe(false)
-    expect(isValidCustomMinion({ ...rat, health: 0 })).toBe(false)
-    expect(isValidCustomMinion({ ...rat, defense: 0, speed: 0 })).toBe(true)
-    expect(addMinion(base, { custom: { ...rat, name: '' } })).toBe(base)
-    const long = addMinion(base, { custom: { ...rat, name: `  ${'x'.repeat(30)} ` } })
-    expect(long.minions[0]!.custom!.name).toBe('x'.repeat(24))
   })
 
   it('throws for an unknown minion id', () => {
@@ -372,5 +363,21 @@ describe('schema', () => {
       null,
       { kind: 'card', id: 'crossbow' },
     ])
+  })
+
+  it('a version 4 save loses its custom minions; the others and the Lair stay', () => {
+    const v4 = {
+      ...game,
+      lairFilled: 1,
+      minions: [
+        { uid: 0, minionId: null, custom: { name: 'Rat' }, health: 0, maxHealth: 2, killed: true },
+        { uid: 1, minionId: 'ogre', custom: null, health: 6, maxHealth: 6, killed: false },
+      ],
+    }
+    const migrated = migrateGame(v4, 4)
+    expect(migrated?.minions).toEqual([
+      { uid: 1, minionId: 'ogre', health: 6, maxHealth: 6, killed: false },
+    ])
+    expect(migrated?.lairFilled).toBe(1)
   })
 })

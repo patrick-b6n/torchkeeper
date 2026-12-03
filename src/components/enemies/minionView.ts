@@ -3,37 +3,25 @@ import type { Game, MinionState } from '@/game'
 import { localized } from '@/i18n/localized'
 import { m } from '@/paraglide/messages'
 
-/** What a minion card shows, for a base minion or a custom one. */
+/** What a minion card shows. */
 export interface MinionView {
   readonly name: string
-  /** Art slot id: `minion-<id>`, or `minion-custom`. */
+  /** Art slot id: `minion-<id>`. */
   readonly artId: string
   readonly defense: number
   readonly speed: number
-  /** The enemy action summary, or a pointer to the card for a custom minion. */
+  /** The enemy action summary. */
   readonly action: string
-  readonly custom: boolean
 }
 
 export function minionView(minion: MinionState): MinionView {
-  const data = minion.minionId ? minionById(minion.minionId) : undefined
-  if (data) {
-    return {
-      name: localized(data.name),
-      artId: data.id,
-      defense: data.defense,
-      speed: data.speed,
-      action: localized(data.enemyAction),
-      custom: false,
-    }
-  }
+  const data = minionById(minion.minionId)
   return {
-    name: minion.custom?.name ?? '',
-    artId: 'custom',
-    defense: minion.custom?.defense ?? 0,
-    speed: minion.custom?.speed ?? 0,
-    action: m.minion_custom_action(),
-    custom: true,
+    name: data ? localized(data.name) : minion.minionId,
+    artId: minion.minionId,
+    defense: data?.defense ?? 0,
+    speed: data?.speed ?? 0,
+    action: data ? localized(data.enemyAction) : '',
   }
 }
 

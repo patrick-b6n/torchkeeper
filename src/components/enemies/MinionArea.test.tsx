@@ -8,7 +8,17 @@ import { undo, useGameStore } from '@/store/game'
 import { useUiStore } from '@/store/ui'
 
 const TWO = { seats: [{ heroId: 'sir-lanon' }, { heroId: 'wyn' }] }
-const RAT = { name: 'Rat', health: 1, defense: 2, speed: 3 }
+
+/** Adds an Ogre (6 Health) already down to `health`, as one undo step. */
+function addHurtOgre(health = 1) {
+  useGameStore.getState().apply((g) => {
+    const next = addMinion(g, { minionId: 'ogre' })
+    return {
+      ...next,
+      minions: next.minions.map((x) => (x.uid === g.seq ? { ...x, health } : x)),
+    }
+  })
+}
 
 function start(torch = 16) {
   act(() => {
@@ -63,61 +73,37 @@ describe('minions', () => {
     // A type already in play is marked, but can still be picked.
     await user.click(screen.getByRole('button', { name: 'Minion appears' }))
     expect(screen.getByRole('button', { name: /^Ogres*In play/ })).toBeEnabled()
-  })
-
-  it('adds a custom minion, which needs a name', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-    start()
-    await user.click(screen.getByRole('button', { name: 'Minion appears' }))
-    await user.click(screen.getByRole('button', { name: 'Not in the list? Custom minion' }))
-
-    const dialog = screen.getByRole('dialog', { name: 'Custom minion' })
-    const submit = within(dialog).getByRole('button', { name: 'Minion appears' })
-    expect(submit).toBeDisabled()
-    await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), '  Giant Rat ')
-    await user.click(within(dialog).getByRole('button', { name: '−1 Health' }))
-    await user.click(within(dialog).getByRole('button', { name: '+1 Speed' }))
-    await user.click(submit)
-
-    expect(game().minions[0]).toMatchObject({
-      minionId: null,
-      custom: { name: 'Giant Rat', health: 5, defense: 4, speed: 4 },
-      health: 5,
-    })
-    const rat = card('Giant Rat')
-    expect(rat).toHaveTextContent('Custom minion')
-    await user.click(within(rat).getByRole('button', { name: 'Enemy action of Giant Rat' }))
-    expect(screen.getByRole('dialog', { name: 'Giant Rat' })).toHaveTextContent(
-      'Use the enemy action on its card.',
-    )
+    // Only the minions in the box: no custom minion (#23).
+    expect(screen.queryByRole('button', { name: /custom/i })).not.toBeInTheDocument()
   })
 
   it('a kill moves the torch +6, fills a Lair slot and counts, all in one undo step', async () => {
     const user = userEvent.setup()
     render(<App />)
     start(16)
-    act(() => useGameStore.getState().apply((g) => addMinion(g, { custom: { ...RAT, health: 2 } })))
-    const rat = card('Rat')
-    await user.click(within(rat).getByRole('button', { name: '−1 Health' }))
-    expect(screen.getByText('Rat: Health 1 of 2.')).toBeInTheDocument()
+    act(() => addHurtOgre(2))
+    const ogre = card('Ogre')
+    await user.click(within(ogre).getByRole('button', { name: '−1 Health' }))
+    expect(screen.getByText('Ogre: Health 1 of 6.')).toBeInTheDocument()
     const before = steps()
 
-    await user.click(within(rat).getByRole('button', { name: '−1 Health' }))
+    await user.click(within(ogre).getByRole('button', { name: '−1 Health' }))
     expect(steps()).toBe(before + 1)
     expect(game()).toMatchObject({ torch: 16 - MINION_KILL_TORCH, lairFilled: 1 })
     expect(game().stats.minionsKilled).toBe(1)
-    expect(rat).toHaveAccessibleDescription(
+    expect(ogre).toHaveAccessibleDescription(
       'Defeated. Its kill moved the torch and filled a Lair heart slot.',
     )
-    expect(within(rat).queryByRole('button', { name: '−1 Health' })).not.toBeInTheDocument()
-    expect(screen.getByText('Rat defeated. Torch +6. Lair 1 of 2.')).toBeInTheDocument()
+    expect(within(ogre).queryByRole('button', { name: '−1 Health' })).not.toBeInTheDocument()
+    expect(screen.getByText('Ogre defeated. Torch +6. Lair 1 of 2.')).toBeInTheDocument()
     expect(lair()).toHaveTextContent('1 of 2 heart slots filled')
 
     act(() => undo())
     expect(game()).toMatchObject({ torch: 16, lairFilled: 0 })
     expect(game().stats.minionsKilled).toBe(0)
-    expect(within(card('Rat')).getByRole('group', { name: 'Health' })).toHaveTextContent('1 / of 2')
+    expect(within(card('Ogre')).getByRole('group', { name: 'Health' })).toHaveTextContent(
+      '1 / of 6',
+    )
     expect(lair()).toHaveTextContent('0 of 2 heart slots filled')
   })
 
@@ -125,10 +111,10 @@ describe('minions', () => {
     const user = userEvent.setup()
     render(<App />)
     start(9)
-    act(() => useGameStore.getState().apply((g) => addMinion(g, { custom: RAT })))
-    await user.click(within(card('Rat')).getByRole('button', { name: '−1 Health' }))
+    act(() => addHurtOgre())
+    await user.click(within(card('Ogre')).getByRole('button', { name: '−1 Health' }))
     expect(game().torch).toBe(7)
-    expect(screen.getByText('Rat defeated. Torch +2. Lair 1 of 2.')).toBeInTheDocument()
+    expect(screen.getByText('Ogre defeated. Torch +2. Lair 1 of 2.')).toBeInTheDocument()
   })
 
   it('a defeated card can be removed; the kill stays', async () => {
@@ -137,19 +123,19 @@ describe('minions', () => {
     start()
     act(() => {
       const { apply } = useGameStore.getState()
-      apply((g) => addMinion(g, { custom: RAT }))
+      addHurtOgre()
       apply((g) => addMinion(g, { minionId: 'troll' }))
       apply((g) => changeMinionHealth(g, 0, -1))
     })
     expect(card('Troll')).toHaveTextContent('1. from the left')
-    await user.click(screen.getByRole('button', { name: 'Remove card: Rat' }))
+    await user.click(screen.getByRole('button', { name: 'Remove card: Ogre' }))
     expect(game().minions.map((x) => x.minionId)).toEqual(['troll'])
     expect(game().stats.minionsKilled).toBe(1)
-    expect(screen.getByText('Rat removed from the table.')).toBeInTheDocument()
+    expect(screen.getByText('Ogre removed from the table.')).toBeInTheDocument()
 
     act(() => undo())
-    expect(screen.getByText('Rat is back on the table, defeated.')).toBeInTheDocument()
-    expect(screen.queryByText('Rat appears.')).not.toBeInTheDocument()
+    expect(screen.getByText('Ogre is back on the table, defeated.')).toBeInTheDocument()
+    expect(screen.queryByText('Ogre appears.')).not.toBeInTheDocument()
   })
 
   it('the Enemy Action alert lists minions in play left to right', () => {
@@ -178,7 +164,7 @@ describe('Lair heart slots', () => {
     act(() => {
       const { apply } = useGameStore.getState()
       for (let uid = 0; uid < 2; uid++) {
-        apply((g) => addMinion(g, { custom: RAT }))
+        addHurtOgre()
         apply((g) => changeMinionHealth(g, uid, -1))
       }
     })

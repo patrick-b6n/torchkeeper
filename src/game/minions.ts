@@ -1,59 +1,22 @@
 import { lairHeartSlots, MINION_KILL_TORCH, minionById, type TorchLayout } from '@/data'
 
 import { activeTorchLayout, raiseTorch } from './torch'
-import type { CustomMinion, Game, MinionState } from './types'
+import type { Game, MinionState } from './types'
 import { clamp } from './util'
 
-/** Name length cap for a custom minion, so it still fits on a minion card. */
-export const CUSTOM_MINION_NAME_MAX_LENGTH = 24
-
-/** A custom minion needs a name and at least 1 Health; Defense and Speed may be 0. */
-export function isValidCustomMinion(custom: CustomMinion): boolean {
-  return (
-    custom.name.trim().length > 0 &&
-    Number.isInteger(custom.health) &&
-    custom.health >= 1 &&
-    Number.isInteger(custom.defense) &&
-    custom.defense >= 0 &&
-    Number.isInteger(custom.speed) &&
-    custom.speed >= 0
-  )
-}
-
 /**
- * "Minion appears" (#11): a base minion by id, or a custom one. It joins at the right end,
- * so `game.minions` stays in order of appearance. An invalid custom minion changes nothing.
+ * "Minion appears" (#11): a minion from `@/data` by id. It joins at the right end, so
+ * `game.minions` stays in order of appearance.
  */
-export function addMinion(
-  game: Game,
-  minion: { minionId: string } | { custom: CustomMinion },
-): Game {
-  let state: MinionState
-  if ('custom' in minion) {
-    if (!isValidCustomMinion(minion.custom)) return game
-    const custom = {
-      ...minion.custom,
-      name: minion.custom.name.trim().slice(0, CUSTOM_MINION_NAME_MAX_LENGTH),
-    }
-    state = {
-      uid: game.seq,
-      minionId: null,
-      custom,
-      health: custom.health,
-      maxHealth: custom.health,
-      killed: false,
-    }
-  } else {
-    const data = minionById(minion.minionId)
-    if (!data) throw new Error(`Unknown minion: ${minion.minionId}`)
-    state = {
-      uid: game.seq,
-      minionId: data.id,
-      custom: null,
-      health: data.health,
-      maxHealth: data.health,
-      killed: false,
-    }
+export function addMinion(game: Game, minion: { minionId: string }): Game {
+  const data = minionById(minion.minionId)
+  if (!data) throw new Error(`Unknown minion: ${minion.minionId}`)
+  const state: MinionState = {
+    uid: game.seq,
+    minionId: data.id,
+    health: data.health,
+    maxHealth: data.health,
+    killed: false,
   }
   return { ...game, minions: [...game.minions, state], seq: game.seq + 1 }
 }

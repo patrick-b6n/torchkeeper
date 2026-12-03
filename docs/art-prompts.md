@@ -45,14 +45,14 @@ Every portrait is cropped to fill a rounded square (`object-fit: cover`), so kee
 centred with some room around it. The background fills the whole window and is cropped at the
 sides on a phone in portrait, so keep its centre interesting and its edges quiet.
 
-| Slot / file name                         | Shape | Size        | Shown in                              |
-| ---------------------------------------- | ----- | ----------- | ------------------------------------- |
-| `background.webp`                        | 16:9  | 1920 × 1080 | Behind every screen                   |
-| `panel-frame.webp`                       | 1:1   | 512 × 512   | The wooden frame around framed panels |
-| `hero-<id>.webp` (8)                     | 1:1   | 512 × 512   | Setup hero cards, hero panels         |
-| `minion-<id>.webp` (8 + `minion-custom`) | 1:1   | 512 × 512   | Minion picker, minion area            |
-| `boss-<id>.webp` (6)                     | 1:1   | 512 × 512   | Boss picker, boss panel               |
-| `goblin-1.webp` … `goblin-4.webp`        | 1:1   | 512 × 512   | Goblin panel                          |
+| Slot / file name                  | Shape | Size        | Shown in                              |
+| --------------------------------- | ----- | ----------- | ------------------------------------- |
+| `background.webp`                 | 16:9  | 1920 × 1080 | Behind every screen                   |
+| `panel-frame.webp`                | 1:1   | 512 × 512   | The wooden frame around framed panels |
+| `hero-<id>.webp` (8)              | 1:1   | 512 × 512   | Setup hero cards, hero panels         |
+| `minion-<id>.webp` (8)            | 1:1   | 512 × 512   | Minion picker, minion area            |
+| `boss-<id>.webp` (6)              | 1:1   | 512 × 512   | Boss picker, boss panel               |
+| `goblin-1.webp` … `goblin-4.webp` | 1:1   | 512 × 512   | Goblin panel                          |
 
 Every file goes into `public/art/`, in WebP format, under 200 KB.
 
@@ -169,8 +169,7 @@ The eight heroes. Each prompt is one archetype; the look is ours to invent.
 
 ## Minions
 
-The eight minions plus a generic picture for a custom minion. Monsters, so the faces can be
-scary, but keep the playful painterly look.
+The eight minions. Monsters, so the faces can be scary, but keep the playful painterly look.
 
 ### `minion-dire-serpent`
 
@@ -229,14 +228,6 @@ scary, but keep the playful painterly look.
 
 > Tall lanky cave troll with mossy blue-grey skin, very long arms with clawed hands, a big
 > hooked nose and a mane of tangled hair, a small goblin riding on its shoulder.
-
-### `minion-custom`
-
-- **File:** `public/art/minion-custom.webp` · 1:1 · 512 × 512 · WebP under 200 KB
-
-> A pair of glowing red eyes and a hint of claws in a pitch-dark dungeon doorway, the shape of
-> the creature only suggested by the torchlight on its outline. No clear species, so it can
-> stand in for any monster.
 
 ## Bosses
 

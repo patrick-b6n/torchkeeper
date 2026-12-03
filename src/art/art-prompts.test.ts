@@ -8,7 +8,6 @@ const SLOTS = [
   'panel-frame',
   ...HEROES.map((h) => `hero-${h.id}`),
   ...MINIONS.map((m) => `minion-${m.id}`),
-  'minion-custom',
   ...BOSSES.map((b) => `boss-${b.id}`),
   'goblin-1',
   'goblin-2',

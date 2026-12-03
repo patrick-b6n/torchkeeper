@@ -95,11 +95,6 @@ function MinionCard({
           )}
         </div>
         <div className="flex min-w-0 flex-col gap-0.5">
-          {view.custom && (
-            <span className="truncate text-sm leading-tight text-ink-muted">
-              {m.minion_custom_label()}
-            </span>
-          )}
           <MinionStats defense={view.defense} speed={view.speed} />
         </div>
       </div>
