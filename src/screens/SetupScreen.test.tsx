@@ -41,12 +41,11 @@ describe('setup screen', () => {
 
     const start = screen.getByRole('button', { name: 'Start game' })
     expect(start).toBeDisabled()
-    expect(start).toHaveAccessibleDescription('Choose a hero for seat 1, 2.')
 
     await pickHero(user, 1, 'Sir Lanon')
     expect(within(seat(1)).getByText('Human Paladin')).toBeInTheDocument()
     await user.type(within(seat(1)).getByLabelText(/Player name/), '  Ann ')
-    expect(start).toHaveAccessibleDescription('Choose a hero for seat 2.')
+    expect(start).toBeDisabled()
     await pickHero(user, 2, 'Wyn')
 
     await user.click(start)

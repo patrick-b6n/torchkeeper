@@ -118,7 +118,7 @@ function HealthSegments({ boss, data }: { boss: BossState; data: Boss }) {
                   <li
                     key={space}
                     className={cn(
-                      'relative h-7 rounded-[3px]',
+                      'relative h-7 rounded-[2px] first:rounded-l-[calc(var(--radius-lg)-0.25rem)] last:rounded-r-[calc(var(--radius-lg)-0.25rem)]',
                       space <= value
                         ? 'bg-linear-to-b from-[#e2463d] to-health-dark shadow-[inset_0_2px_0_rgb(255_255_255/0.25)]'
                         : 'bg-stone-500/35',

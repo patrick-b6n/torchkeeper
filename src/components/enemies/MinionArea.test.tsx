@@ -182,10 +182,10 @@ describe('Lair heart slots', () => {
         apply((g) => changeMinionHealth(g, uid, -1))
       }
     })
-    // Ready: the Lair moves above the torch strip, with Enter the Lair enabled.
+    // Ready: the Lair stays in the enemy area, with Enter the Lair enabled.
     expect(lair()).toHaveTextContent('2 of 2 heart slots filled')
     expect(within(lair()).getByRole('button', { name: 'Enter the Lair' })).toBeEnabled()
     const torch = screen.getByRole('region', { name: 'Torch' })
-    expect(lair().compareDocumentPosition(torch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(torch.compareDocumentPosition(lair()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })

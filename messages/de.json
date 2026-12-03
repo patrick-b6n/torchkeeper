@@ -119,7 +119,6 @@
   "setup_close": "Schließen",
   "setup_taken_by": "Platz {seat}",
   "setup_start": "Spiel starten",
-  "setup_missing": "Wähle einen Helden für Platz {seats}.",
   "setup_saved_title": "Laufendes Spiel",
   "setup_saved_body": "Ein gespeichertes Spiel mit {count} Helden wartet in Akt {act}.",
   "setup_continue": "Weiterspielen",

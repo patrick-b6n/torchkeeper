@@ -15,14 +15,7 @@ import { localized } from '@/i18n/localized'
 import { cn } from '@/lib/utils'
 import { m } from '@/paraglide/messages'
 import { useGame, useGameStore } from '@/store/game'
-import {
-  draftOf,
-  missingSeats,
-  takenHeroes,
-  toGameSetup,
-  useSetupStore,
-  type SeatDraft,
-} from '@/store/setup'
+import { draftOf, takenHeroes, toGameSetup, useSetupStore, type SeatDraft } from '@/store/setup'
 import { initialView, useUiStore } from '@/store/ui'
 
 import { SCREEN_LABELS } from './screens'
@@ -82,9 +75,7 @@ function SetupForm() {
   const startGame = useGameStore((s) => s.startGame)
   const setView = useUiStore((s) => s.setView)
   const taken = takenHeroes(draft)
-  const missing = missingSeats(draft)
   const setup = toGameSetup(draft)
-  const hintId = useId()
 
   return (
     <>
@@ -101,7 +92,6 @@ function SetupForm() {
           size="lg"
           className="min-w-64 text-2xl"
           disabled={!setup}
-          aria-describedby={setup ? undefined : hintId}
           onClick={() => {
             if (!setup) return
             startGame(setup)
@@ -111,11 +101,6 @@ function SetupForm() {
         >
           {m.setup_start()}
         </Button>
-        {!setup && (
-          <p id={hintId} className="text-center text-lg text-parchment-100">
-            {m.setup_missing({ seats: missing.map((s) => s + 1).join(', ') })}
-          </p>
-        )}
       </div>
     </>
   )

@@ -119,7 +119,6 @@
   "setup_close": "Close",
   "setup_taken_by": "Seat {seat}",
   "setup_start": "Start game",
-  "setup_missing": "Choose a hero for seat {seats}.",
   "setup_saved_title": "Game in progress",
   "setup_saved_body": "A saved game with {count} heroes is waiting in Act {act}.",
   "setup_continue": "Continue",

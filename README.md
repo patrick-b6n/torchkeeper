@@ -112,8 +112,8 @@ number, art, Defense, Speed and a Health bar (±1 only, `HealthBar`); the enemy 
 the spell button. **Minion appears** sits at the bottom right of the panel. **At 0 Health the minion is killed in
 one undo step**: torch +6 (clamped to the start space, no events), one Lair heart slot filled,
 the kill counted. The card stays in place as "Defeated" until **Remove card**, which is its own undo step and keeps the kill.
-The Lair panel shows one heart slot per hero. Once all are filled it moves above the torch
-strip with **Enter the Lair** highlighted (#13 gives it its action). Rules: `addMinion`, `changeMinionHealth`,
+The Lair panel shows one heart slot per hero. It stays next to the enemies; once all are filled,
+**Enter the Lair** is highlighted (#13 gives it its action). Rules: `addMinion`, `changeMinionHealth`,
 `removeMinion`, `isValidCustomMinion`, `isLairOpen`, `canEnterLair` in `src/game/minions.ts`.
 
 ### Goblins

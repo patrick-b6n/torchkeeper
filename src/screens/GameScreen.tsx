@@ -3,13 +3,12 @@ import { useState } from 'react'
 import { BOSS_HEADING_ID } from '@/components/enemies/BossPanel'
 import { BossPicker } from '@/components/enemies/BossPicker'
 import { EnemyArea } from '@/components/enemies/EnemyArea'
-import { LairPanel } from '@/components/enemies/LairPanel'
 import { HeroArea } from '@/components/hero/HeroArea'
 import { Panel } from '@/components/theme/Panel'
 import { EventAlerts } from '@/components/torch/EventAlerts'
 import { TorchPanel } from '@/components/torch/TorchPanel'
 import { Button } from '@/components/ui/button'
-import { canEnterLair, enterLair, isGameOver } from '@/game'
+import { enterLair, isGameOver } from '@/game'
 import { m } from '@/paraglide/messages'
 import { useGame, useGameStore } from '@/store/game'
 import { useUiStore } from '@/store/ui'
@@ -20,9 +19,8 @@ import { SCREEN_LABELS } from './screens'
  * The running game. Layout (#10), kept by #11–#13:
  * - Undo and the menu (with New game) are in the one-row app header.
  * - The torch strip comes first and sticks under the header on a landscape tablet. Above it
- *   go the things the table should act on now: "The game is over" with the way to the
- *   result, or the Lair once it can be entered.
- * - Then the heroes, then the enemies (boss #13, goblins #12, minions #11), with the locked
+ *   goes "The game is over" with the way to the result, once the game has ended.
+ * - Then the heroes, then the enemies (boss #13, goblins #12, minions #11), with the Act 1
  *   Lair (#11) in a narrow column next to them from `lg`.
  * - Phone portrait: the same order, stacked; nothing but the header sticks.
  */
@@ -71,7 +69,6 @@ export function GameScreen() {
           <Button onClick={() => setView('end')}>{m.end_see_result()}</Button>
         </output>
       )}
-      {canEnterLair(game) && <LairPanel game={game} bar onEnter={() => setPicking(true)} />}
       {/* Landscape tablet: the torch strip stays under the header while heroes and enemies scroll. */}
       <div className="lg:landscape:sticky lg:landscape:top-16 lg:landscape:z-20 lg:landscape:-mx-4 lg:landscape:bg-stone-950/85 lg:landscape:px-4 lg:landscape:pt-1 lg:landscape:backdrop-blur-sm">
         <TorchPanel game={game} />

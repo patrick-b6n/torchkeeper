@@ -3,7 +3,7 @@ import { useId } from 'react'
 import { EquipmentButton } from '@/components/equipment/EquipmentDialog'
 import { FocusIcon, HeartIcon, SkullIcon } from '@/components/icons/icons'
 import { ArtSlot } from '@/components/theme/ArtSlot'
-import { Counter } from '@/components/theme/Counter'
+import { HealthBar } from '@/components/theme/HealthBar'
 import { Panel } from '@/components/theme/Panel'
 import { SEAT_TONES } from '@/components/theme/seats'
 import { SpellButton } from '@/components/theme/SpellButton'
@@ -29,7 +29,7 @@ const step = (next: number, current: number): 1 | -1 => (next > current ? 1 : -1
 
 /**
  * One hero at the table: the banner ("Sir Lanon by Anna"), art with the read-only stats and
- * the class next to it, Health and Focus counters with a numbered track, Rest and the
+ * the class next to it, Health and Focus bars (like the minions' and the boss's), Rest and the
  * equipment button (#9). The ability is behind the spell button on the top edge. Every
  * button is one undo step. Value changes are announced by `HeroArea`, which knows the
  * hero's name.
@@ -103,24 +103,19 @@ export function HeroPanel({ hero }: { hero: HeroState }) {
         </div>
 
         <div className="grid gap-3 @md:grid-cols-2">
-          <Counter
+          <HealthBar
             label={m.icon_health()}
             icon={<HeartIcon />}
-            tone="health"
             value={hero.health}
             max={hero.maxHealth}
-            showTrack
-            live={false}
             onChange={(v) => apply((g) => changeHeroHealth(g, hero.seat, step(v, hero.health)))}
           />
-          <Counter
+          <HealthBar
             label={m.icon_focus()}
             icon={<FocusIcon />}
             tone="focus"
             value={hero.focus}
             max={hero.maxFocus}
-            showTrack
-            live={false}
             onChange={(v) => apply((g) => changeHeroFocus(g, hero.seat, step(v, hero.focus)))}
           />
         </div>

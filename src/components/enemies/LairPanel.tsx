@@ -11,19 +11,10 @@ import { m } from '@/paraglide/messages'
  * fills one. Filled and empty slots differ in shape too (solid heart vs dashed outline),
  * and the count is there for screen readers, so colour is never the only signal.
  *
- * While the Lair is locked it sits in the enemy column. Once it can be entered,
- * `GameScreen` shows it as a full-width `bar` above the torch strip, with "Enter the Lair"
- * highlighted. `onEnter` opens the boss picker (#13).
+ * It sits in the enemy column for all of Act 1. Once the Lair can be entered, "Enter the
+ * Lair" is highlighted. `onEnter` opens the boss picker (#13).
  */
-export function LairPanel({
-  game,
-  onEnter,
-  bar = false,
-}: {
-  game: Game
-  onEnter?: () => void
-  bar?: boolean
-}) {
+export function LairPanel({ game, onEnter }: { game: Game; onEnter?: () => void }) {
   if (game.act !== 1) return null
   const slots = lairHeartSlots(game.heroCount)
   const filled = Math.min(game.lairFilled, slots)
@@ -35,15 +26,10 @@ export function LairPanel({
       aria-label={m.lair_title()}
       title={<h3>{m.lair_title()}</h3>}
       titleTone="purple"
-      className={cn('gap-3 p-3 pt-9 sm:p-4 sm:pt-9', bar && 'mt-3 pb-3 sm:pb-3')}
+      className="gap-3 p-3 pt-9 sm:p-4 sm:pt-9"
       data-open={open || undefined}
     >
-      <div
-        className={cn(
-          'flex flex-col gap-3',
-          bar && 'sm:flex-row sm:flex-wrap sm:items-center sm:justify-between',
-        )}
-      >
+      <div className="flex flex-col gap-3">
         <ol aria-hidden="true" className="flex flex-wrap gap-2">
           {Array.from({ length: slots }, (_, i) => (
             <li
@@ -68,7 +54,7 @@ export function LairPanel({
           size="lg"
           variant={open ? 'default' : 'secondary'}
           className={cn(
-            bar ? 'w-full sm:w-auto' : 'w-full',
+            'w-full',
             open && 'ring-4 ring-torch-300/70 ring-offset-2 ring-offset-stone-900',
           )}
           disabled={!open}
