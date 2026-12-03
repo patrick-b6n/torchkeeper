@@ -163,14 +163,14 @@ function GoblinCard({
           className="flex items-center gap-x-2.5 font-banner text-xl font-bold text-ink tabular-nums"
         >
           <li className="flex items-center gap-0.5">
-            <HeartIcon className="size-5" />
-            <span className="sr-only">{m.icon_health()}</span>
-            {view.health}
-          </li>
-          <li className="flex items-center gap-0.5">
             <DefenseIcon className="size-5" />
             <span className="sr-only">{m.icon_defense()}</span>
             {view.defense}
+          </li>
+          <li className="flex items-center gap-0.5">
+            <HeartIcon className="size-5" />
+            <span className="sr-only">{m.icon_health()}</span>
+            {view.health}
           </li>
         </ul>
         <Button
@@ -234,7 +234,7 @@ export function GoblinPanel({ game }: { game: Game }) {
     >
       {count > 0 && (
         <div className="@container">
-          <ul className="grid gap-x-3 gap-y-6 pt-2 @xl:grid-cols-2 @4xl:grid-cols-3">
+          <ul className="grid gap-x-3 gap-y-6 pt-2 @xl:grid-cols-2">
             {game.goblins.map((goblin) => (
               <li key={goblin.spot} className="min-w-0">
                 <GoblinCard

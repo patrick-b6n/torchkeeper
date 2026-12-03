@@ -24,8 +24,8 @@ import { describeMinionChanges, minionView } from './minionView'
 const step = (next: number, current: number): 1 | -1 => (next > current ? 1 : -1)
 
 /**
- * One minion on the table, in one line: its place from the left (the Enemy Action order),
- * art, Defense and Speed, and a Health bar (it wraps below on a narrow card). The enemy
+ * One minion on the table: its place from the left (the Enemy Action order), art, Defense
+ * and Speed in the first line, and the Health bar always in a line of its own below. The enemy
  * action is behind the spell button. At 0 Health it stays in place as "Defeated"; its card
  * can then be removed.
  */
@@ -104,7 +104,7 @@ function MinionCard({
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-[1_1_17rem] flex-col justify-center">
+      <div className="flex min-w-0 basis-full flex-col justify-center">
         {minion.killed ? (
           <div className="flex flex-col gap-1.5">
             {/* The Remove button sits on the right, away from where −1 was. */}
@@ -196,7 +196,7 @@ export function MinionArea({ game }: { game: Game }) {
     >
       {game.minions.length > 0 && (
         <div className="@container">
-          <ul className="grid gap-x-3 gap-y-6 pt-2 @xl:grid-cols-2 @4xl:grid-cols-3">
+          <ul className="grid gap-x-3 gap-y-6 pt-2 @xl:grid-cols-2">
             {game.minions.map((minion) => (
               <li key={minion.uid} className="min-w-0">
                 <MinionCard

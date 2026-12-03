@@ -90,68 +90,87 @@ function CounterAttacks({ boss }: { boss: Boss }) {
 }
 
 /**
- * The boss's Health as a bar: one segment of 8 cells per boss marker (one per hero),
- * side by side, with the total above. Each altar is drawn as a gate at the spot where it
+ * The boss's Health, drawn like the hero and minion bars (`HealthBar`): one bar of 8 cells
+ * per boss marker (one per hero), side by side, each with its value and a heart written
+ * inside. The total is there for screen readers only. Each altar is drawn as a gate at the spot where it
  * stops a marker: solid with a full-colour altar once its altar marker is placed, dashed
  * and faded while it still blocks. The marker the last hit went to is outlined. The
  * drawing is hidden from screen readers; each segment's label says the same.
  */
+/**
+ * Columns per marker count, so the bars always split evenly: all in one row when there is
+ * room, else 2 × 2 (4 markers) or one per line. They never wrap 3 + 1.
+ */
+const SEGMENT_COLUMNS: Record<number, string> = {
+  2: '@sm:grid-cols-2',
+  3: '@xl:grid-cols-3',
+  4: '@sm:grid-cols-2 @3xl:grid-cols-4',
+}
+
 function HealthSegments({ boss, data }: { boss: BossState; data: Boss }) {
   return (
-    <ol className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3.5">
+    <ol className={cn('grid gap-3.5', SEGMENT_COLUMNS[boss.markers.length])}>
       {boss.markers.map((value, index) => {
         const stopped = isMarkerBlocked(boss, index)
         return (
           <li key={index} className="flex min-w-0 flex-col gap-1 pt-6">
-            <ol
-              aria-hidden="true"
-              className={cn(
-                'grid grid-cols-8 gap-0.5 rounded-lg bg-stone-950 p-1 shadow-[inset_0_2px_6px_rgb(0_0_0/0.6)]',
-                boss.lastDamaged === index && 'ring-2 ring-torch-300',
-              )}
-            >
-              {SPACES.map((space) => {
-                // Altar a stops a marker standing on a + 1: its gate is on that cell's left edge.
-                const altar = data.altars.includes(space - 1) ? space - 1 : null
-                const covered = altar !== null && isAltarCovered(boss, altar)
-                return (
-                  <li
-                    key={space}
-                    className={cn(
-                      'relative h-7 rounded-[2px] first:rounded-l-[calc(var(--radius-lg)-0.25rem)] last:rounded-r-[calc(var(--radius-lg)-0.25rem)]',
-                      space <= value
-                        ? 'bg-linear-to-b from-[#e2463d] to-health-dark shadow-[inset_0_2px_0_rgb(255_255_255/0.25)]'
-                        : 'bg-stone-500/35',
-                    )}
-                  >
-                    {altar !== null && (
-                      <>
-                        <span
-                          className={cn(
-                            'absolute -top-1.5 -bottom-1.5 -left-[3px] border-l-4',
-                            covered ? 'border-solid border-[#b48cea]' : 'border-dashed border-int',
-                          )}
-                        />
-                        <AltarIcon
-                          className={cn(
-                            'absolute -top-8 -left-3.5 size-6',
-                            !covered && 'opacity-55',
-                          )}
-                        />
-                      </>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-            <span
-              className={cn(
-                'text-sm',
-                stopped ? 'font-semibold text-torch-300' : 'text-parchment-300',
-              )}
-            >
-              {m.boss_marker_value({ number: index + 1, value })}
-              {stopped && <> · {m.boss_marker_stopped()}</>}
+            <div className="relative">
+              <ol
+                aria-hidden="true"
+                className={cn(
+                  'grid grid-cols-8 gap-0.5 rounded-md bg-stone-950 p-1 shadow-[inset_0_2px_6px_rgb(0_0_0/0.6)]',
+                  boss.lastDamaged === index && 'ring-2 ring-torch-300',
+                )}
+              >
+                {SPACES.map((space) => {
+                  // Altar a stops a marker standing on a + 1: its gate is on that cell's left edge.
+                  const altar = data.altars.includes(space - 1) ? space - 1 : null
+                  const covered = altar !== null && isAltarCovered(boss, altar)
+                  return (
+                    <li
+                      key={space}
+                      className={cn(
+                        'relative h-12 rounded-[2px] first:rounded-l-[calc(var(--radius-md)-0.25rem)] last:rounded-r-[calc(var(--radius-md)-0.25rem)]',
+                        space <= value
+                          ? 'bg-linear-to-b from-[#e2463d] to-health-dark shadow-[inset_0_2px_0_rgb(255_255_255/0.25)]'
+                          : 'bg-stone-500/35',
+                      )}
+                    >
+                      {altar !== null && (
+                        <>
+                          <span
+                            className={cn(
+                              'absolute -top-1.5 -bottom-1.5 -left-[3px] border-l-4',
+                              covered
+                                ? 'border-solid border-[#b48cea]'
+                                : 'border-dashed border-int',
+                            )}
+                          />
+                          <AltarIcon
+                            className={cn(
+                              'absolute -top-8 -left-3.5 size-6',
+                              !covered && 'opacity-55',
+                            )}
+                          />
+                        </>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1.5 font-banner text-2xl font-bold text-white tabular-nums [text-shadow:0_2px_0_rgb(0_0_0/0.7),0_0_3px_rgb(0_0_0/0.9)]"
+              >
+                <HeartIcon className="size-7 drop-shadow-[0_2px_1px_rgb(0_0_0/0.8)]" />
+                {value} / {BOSS_HEALTH_MAX}
+              </span>
+            </div>
+            <span className={cn('text-sm', stopped ? 'font-semibold text-torch-300' : 'sr-only')}>
+              <span className="sr-only">
+                {m.boss_marker_value({ number: index + 1, value })} ·{' '}
+              </span>
+              {stopped && m.boss_marker_stopped()}
             </span>
           </li>
         )
@@ -284,33 +303,28 @@ export function BossPanel({ game }: { game: Game }) {
         <CounterAttacks boss={data} />
       </div>
 
-      <section aria-label={m.boss_track_title()} className="flex items-center gap-3">
+      {/* The bars sit below room for the altar icons (pt-6); the buttons start there too. */}
+      <section aria-label={m.boss_track_title()} className="flex items-start gap-3">
         <Button
           variant="secondary"
           size="icon"
-          className="text-3xl"
+          className="mt-6 text-3xl"
           disabled={!playing || next === null}
           aria-label={m.boss_damage_label()}
           onClick={() => apply((g) => damageBoss(g, { now: Date.now() }))}
         >
           −1
         </Button>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="flex items-baseline gap-1.5 font-banner font-bold text-parchment-50 tabular-nums">
-            <HeartIcon aria-hidden className="size-7 self-center" />
-            <span className="text-4xl leading-none">{total}</span>
-            <span className="text-xl text-parchment-300">
-              <span aria-hidden="true"> / </span>
-              <span className="sr-only"> {m.counter_of()} </span>
-              {max}
-            </span>
+        <div className="@container flex min-w-0 flex-1 flex-col gap-1">
+          <p className="sr-only">
+            {total} / {m.counter_of()} {max}
           </p>
           <HealthSegments boss={boss} data={data} />
         </div>
         <Button
           variant="secondary"
           size="icon"
-          className="text-3xl"
+          className="mt-6 text-3xl"
           disabled={!playing || heal === null}
           aria-label={m.boss_heal_label()}
           onClick={() => apply(healBoss)}

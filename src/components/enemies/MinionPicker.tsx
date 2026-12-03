@@ -186,12 +186,10 @@ function CustomMinionForm({ onSubmit }: { onSubmit: (custom: CustomMinion) => vo
       />
       <div className="grid gap-5 sm:grid-cols-3">
         <Counter
-          label={m.icon_health()}
-          icon={<HeartIcon />}
-          tone="health"
-          min={1}
-          value={form.health}
-          onChange={(health) => update({ health })}
+          label={m.icon_speed()}
+          icon={<SpeedIcon />}
+          value={form.speed}
+          onChange={(speed) => update({ speed })}
         />
         <Counter
           label={m.icon_defense()}
@@ -200,10 +198,12 @@ function CustomMinionForm({ onSubmit }: { onSubmit: (custom: CustomMinion) => vo
           onChange={(defense) => update({ defense })}
         />
         <Counter
-          label={m.icon_speed()}
-          icon={<SpeedIcon />}
-          value={form.speed}
-          onChange={(speed) => update({ speed })}
+          label={m.icon_health()}
+          icon={<HeartIcon />}
+          tone="health"
+          min={1}
+          value={form.health}
+          onChange={(health) => update({ health })}
         />
       </div>
       {!valid && (

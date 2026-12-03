@@ -50,10 +50,10 @@ export function GameDataPreview() {
                 <Name name={hero.title} />
               </span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Stat icon={<HeartIcon />} label={m.icon_health()} value={hero.stats.health} />
-                <Stat icon={<FocusIcon />} label={m.icon_focus()} value={hero.stats.focus} />
                 <Stat icon={<SpeedIcon />} label={m.icon_speed()} value={hero.stats.speed} />
                 <Stat icon={<DefenseIcon />} label={m.icon_defense()} value={hero.stats.defense} />
+                <Stat icon={<HeartIcon />} label={m.icon_health()} value={hero.stats.health} />
+                <Stat icon={<FocusIcon />} label={m.icon_focus()} value={hero.stats.focus} />
               </span>
               <span className="flex flex-wrap items-center gap-x-3">
                 <Stat
@@ -125,9 +125,9 @@ export function GameDataPreview() {
               <span className="mr-auto font-semibold">
                 <Name name={minion.name} />
               </span>
-              <Stat icon={<HeartIcon />} label={m.icon_health()} value={minion.health} />
-              <Stat icon={<DefenseIcon />} label={m.icon_defense()} value={minion.defense} />
               <Stat icon={<SpeedIcon />} label={m.icon_speed()} value={minion.speed} />
+              <Stat icon={<DefenseIcon />} label={m.icon_defense()} value={minion.defense} />
+              <Stat icon={<HeartIcon />} label={m.icon_health()} value={minion.health} />
             </li>
           ))}
         </ul>

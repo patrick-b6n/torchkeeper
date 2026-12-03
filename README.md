@@ -107,8 +107,8 @@ badges ("Bear 2/4 · Melee attacks +1.") are reminders only; no stat changes. Ru
 minions, with the locked Lair in a narrow column next to them from `lg`. **Minion appears** opens a picker with the 8 base minions (sorted by name in
 the current language; types already in play are marked "In play" but can still be picked) and
 a custom minion form (name, Health, Defense, Speed). Minions are listed left to right in order
-of appearance, numbered as the Enemy Action alert activates them. Each card shows, in one line, its
-number, art, Defense, Speed and a Health bar (±1 only, `HealthBar`); the enemy action is behind
+of appearance, numbered as the Enemy Action alert activates them. Each card shows its number, art,
+Defense and Speed, with the Health bar (±1 only, `HealthBar`) on its own line below; the enemy action is behind
 the spell button. **Minion appears** sits at the bottom right of the panel. **At 0 Health the minion is killed in
 one undo step**: torch +6 (clamped to the start space, no events), one Lair heart slot filled,
 the kill counted. The card stays in place as "Defeated" until **Remove card**, which is its own undo step and keeps the kill.
